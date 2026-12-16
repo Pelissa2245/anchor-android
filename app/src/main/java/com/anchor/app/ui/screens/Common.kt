@@ -1,5 +1,6 @@
 package com.anchor.app.ui.screens
 
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 
@@ -22,6 +23,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,7 +61,7 @@ fun AnchorCard(
 }
 
 @Composable
-fun PageHeader(title: String, subtitle: String, modifier: Modifier = Modifier) {
+fun PageHeader(title: String, subtitle: String = "", modifier: Modifier = Modifier) {
     Column(modifier = modifier.padding(top = 14.dp, bottom = 10.dp)) {
         Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
         if (subtitle.isNotBlank()) {
@@ -126,4 +129,24 @@ fun PillarTag(pillar: PillarEntity?, fallback: String, pt: Boolean) {
 fun LocalDate.localized(pt: Boolean): String {
     val locale = if (pt) Locale.forLanguageTag("pt-BR") else Locale.ENGLISH
     return format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))
+}
+
+@Composable
+fun ContextInfoButton(title: String, details: String, pt: Boolean) {
+    var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.material3.IconButton(onClick = { open = true }) {
+        androidx.compose.material3.Icon(
+            androidx.compose.material.icons.Icons.Outlined.Info,
+            contentDescription = t(pt, "Information", "Informações"),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+    }
+    if (open) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text(title) },
+        text = { Text(details) },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { open = false }) { Text(t(pt, "Close", "Fechar")) }
+        },
+    )
 }

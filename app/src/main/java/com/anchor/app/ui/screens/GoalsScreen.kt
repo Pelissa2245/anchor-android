@@ -115,7 +115,7 @@ private fun GoalListContent(
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    PageHeader(t(pt, "Goals", "Metas"), t(pt, "Build a rhythm that fits your life.", "Construa um ritmo que caiba na sua vida."))
+                    PageHeader(t(pt, "Goals", "Metas"))
                 }
                 IconButton(onClick = onCreate, modifier = Modifier.size(52.dp)) {
                     Icon(Icons.Outlined.Add, contentDescription = t(pt, "Create a goal", "Criar uma meta"), tint = MaterialTheme.colorScheme.primary)
@@ -153,7 +153,6 @@ private fun GoalListContent(
         }
         item {
             SectionLabel(t(pt, "Start with a template", "Comece com um modelo"))
-            Text(t(pt, "Every template can be changed to fit your needs.", "Todos os modelos podem ser ajustados às suas necessidades."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(10.dp))
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(goalTemplates.size) { index ->
@@ -283,7 +282,6 @@ fun GoalEditorDialog(
             Surface(Modifier.fillMaxWidth(.94f), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(22.dp)) {
                     Text(if (initial == null) t(pt, "Create a goal", "Criar uma meta") else t(pt, "Edit goal", "Editar meta"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                    Text(t(pt, "Make it personal, measurable, and kind to your real life.", "Personalize, meça e mantenha a meta possível para sua vida."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
                     OutlinedTextField(name, { name = it }, label = { Text(t(pt, "Name", "Nome")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(description, { description = it }, label = { Text(t(pt, "Description (optional)", "Descrição (opcional)")) }, modifier = Modifier.fillMaxWidth().padding(top = 9.dp), minLines = 2)
                     SelectorRow(t(pt, "Pillar", "Pilar"), pillars.firstOrNull { it.id == pillarId }?.let { pillarLabel(it, pt) } ?: t(pt, "Choose a pillar", "Escolher pilar"), pillarMenu, { pillarMenu = it }) { pillarMenu = true }
@@ -336,7 +334,6 @@ fun GoalEditorDialog(
                         Text(t(pt, "Remind me", "Lembrar-me"), modifier = Modifier.weight(1f))
                         OutlinedTextField(reminderTime, { reminderTime = it.take(5) }, label = { Text("HH:MM") }, singleLine = true, modifier = Modifier.width(112.dp))
                     }
-                    Text(t(pt, "Reminder timing follows system scheduling and quiet hours.", "O horário segue o agendamento do sistema e o período de silêncio."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = onDismiss) { Text(t(pt, "Cancel", "Cancelar")) }
                         Spacer(Modifier.width(8.dp))
@@ -408,7 +405,10 @@ fun GoalLogDialog(goal: GoalEntity, pt: Boolean, onDismiss: () -> Unit, onSave: 
                 OutlinedTextField(date, { date = it }, label = { Text(t(pt, "Date (YYYY-MM-DD)", "Data (AAAA-MM-DD)")) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                 OutlinedTextField(value, { value = it.filter { c -> c.isDigit() || c == '.' || c == ',' || c == '-' } }, label = { Text(if (goal.type == GoalType.MAX_LIMIT.name) t(pt, "Amount used", "Quantidade consumida") else "${t(pt, "Amount", "Quantidade")} · ${goal.unit}") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                 OutlinedTextField(note, { note = it }, label = { Text(t(pt, "Private note (optional)", "Nota privada (opcional)")) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), minLines = 2)
-                Text(t(pt, "Only actions that meet this goal's target create a linked victory. Earlier victories are kept.", "Só ações que atingem o alvo da meta criam uma conquista vinculada. Conquistas anteriores são mantidas."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 9.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(t(pt, "Linked victories", "Conquistas vinculadas"), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+                    ContextInfoButton(t(pt, "Linked victories", "Conquistas vinculadas"), t(pt, "Actions that meet the goal's target create a linked victory. Earlier victories are kept.", "Ações que atingem o alvo da meta criam uma conquista vinculada. As conquistas anteriores são mantidas."), pt)
+                }
             }
         },
         confirmButton = {
@@ -438,7 +438,6 @@ fun QuickVictoryDialog(
         title = { Text(t(pt, "A personal victory", "Uma conquista pessoal")) },
         text = {
             Column {
-                Text(t(pt, "A meaningful action counts, even without a predefined goal.", "Uma ação significativa conta, mesmo sem uma meta predefinida."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(title, { title = it }, label = { Text(t(pt, "What did you do?", "O que você fez?")) }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
                 Box {
                     TextButton(onClick = { menu = true }) { Text(pillars.firstOrNull { it.id == pillarId }?.let { pillarLabel(it, pt) } ?: t(pt, "Choose a pillar", "Escolher pilar")) }

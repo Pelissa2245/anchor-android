@@ -87,7 +87,7 @@ fun GrowthScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPad
         contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 124.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp),
     ) {
-        item { PageHeader(t(pt, "Growth", "Crescimento"), t(pt, "A record of the effort you chose.", "Um registro do esforço que você escolheu.")) }
+        item { PageHeader(t(pt, "Growth", "Crescimento")) }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatCard(t(pt, "Today", "Hoje"), todayCount.toString(), t(pt, "victories", "conquistas"), Modifier.weight(1f))
@@ -120,8 +120,10 @@ fun GrowthScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPad
         }
         item {
             AnchorCard {
-                SectionLabel(t(pt, "Growth across pillars", "Crescimento por pilar"))
-                Text(t(pt, "Counts show recorded actions, not a score of your worth.", "As contagens mostram ações registradas, não uma nota sobre seu valor."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(t(pt, "Growth across pillars", "Crescimento por pilar"), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    ContextInfoButton(t(pt, "Growth across pillars", "Crescimento por pilar"), t(pt, "Counts show recorded actions, not a score of your worth.", "As contagens mostram ações registradas, não uma nota sobre seu valor."), pt)
+                }
                 pillars.forEach { pillar ->
                     val count = victories.count { it.pillarId == pillar.id }
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -157,7 +159,6 @@ fun GrowthScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPad
                     }
                     TextButton(onClick = { showSkins = true }) { Text(t(pt, "Browse", "Ver")) }
                 }
-                Text(t(pt, "Earn tokens through recorded actions. No real money, streak penalties, or expiring items.", "Ganhe moedas com ações registradas. Sem dinheiro real, punições por sequência ou itens que expiram."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
             }
         }
         item {
@@ -203,7 +204,6 @@ fun GrowthScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPad
                 if (victory.note.isNotBlank()) Text(victory.note, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 9.dp))
             }
         }
-        item { Text(t(pt, "A setback does not remove earlier victories.", "Um contratempo não apaga conquistas anteriores."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp)) }
     }
     if (showSkins) SkinsDialog(vm, pt, onDismiss = { showSkins = false })
 }
@@ -295,7 +295,6 @@ fun SleepLogDialog(vm: AnchorViewModel, onDismiss: () -> Unit) {
                     else -> t(pt, "Targets are guides, not a judgment. The record is still saved.", "As metas orientam, não julgam. O registro será salvo mesmo assim.")
                 }
                 Text(status, style = MaterialTheme.typography.labelSmall, color = if (metBedtime && metDuration) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 9.dp))
-                Text(t(pt, "A token is earned only when both personal targets are met and progression is on. Earlier tokens are never removed.", "Uma moeda é ganha quando as duas metas pessoais são alcançadas e a progressão está ativa. Moedas anteriores nunca são retiradas."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
         },
         confirmButton = {
@@ -320,9 +319,11 @@ private fun SkinsDialog(vm: AnchorViewModel, pt: Boolean, onDismiss: () -> Unit)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxWidth(.94f), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(20.dp)) {
-                Text(t(pt, "A collection that grows with you", "Uma coleção que cresce com você"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(t(pt, "Skin collection", "Coleção de skins"), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                    ContextInfoButton(t(pt, "Anchor tokens", "Moedas Anchor"), t(pt, "Earn one for a recorded victory, a Psalm, a completed training session, or a night that meets your own sleep targets. Missed days never remove tokens.", "Ganhe uma por conquista registrada, Salmo, treino concluído ou noite que alcance suas metas pessoais de sono. Dias perdidos nunca retiram moedas."), pt)
+                }
                 Text(t(pt, "$balance Anchor tokens · no cash value", "$balance moedas Anchor · sem valor monetário"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 5.dp))
-                Text(t(pt, "Earn one for a recorded victory, a Psalm, a completed training session, or a night that meets your own sleep targets. Missed days never remove tokens. Future releases can add more skins.", "Ganhe uma por conquista registrada, Salmo, treino concluído ou noite que alcance suas metas pessoais de sono. Dias perdidos não retiram moedas. Versões futuras podem adicionar novas skins."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 7.dp, bottom = 12.dp))
                 skins.forEach { skin ->
                     val isOwned = owned.any { it.skinId == skin.id }
                     val isEquipped = prefs.equippedSkinId == skin.id

@@ -101,7 +101,7 @@ fun FaithScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPadd
         contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 124.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp),
     ) {
-        item { PageHeader(t(pt, "Faith", "Fé"), t(pt, "A quiet place for prayer, Scripture, and gratitude.", "Um espaço sereno para oração, Escritura e gratidão.")) }
+        item { PageHeader(t(pt, "Faith", "Fé")) }
         item {
             AnchorCard(tint = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .8f)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -129,7 +129,6 @@ fun FaithScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPadd
                             Column(Modifier.weight(1f)) {
                                 Text(t(pt, "Today's Psalm · next unread", "Salmo de hoje · próximo não lido"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                                 Text(t(pt, "Psalm ${progress.nextUnreadPsalm}", "Salmo ${progress.nextUnreadPsalm}"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 3.dp))
-                                Text(t(pt, "Tap to reflect, save a passage, or mark it complete.", "Toque para refletir, salvar um trecho ou marcar como concluído."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Icon(Icons.Outlined.ChevronRight, null)
                         }
@@ -146,7 +145,10 @@ fun FaithScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPadd
                         if (parsed != null) scope.launch { vm.preferenceStore.setPsalmStartDate(parsed) }
                     }) { Text(t(pt, "Save", "Salvar")) }
                 }
-                Text(t(pt, "Default Bible: ${preferences.bibleEdition}. Readings are never marked automatically. Missed days do not reset your progress.", "Bíblia padrão: ${preferences.bibleEdition}. As leituras nunca são marcadas automaticamente. Dias perdidos não zeram seu progresso."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(t(pt, "Default Bible: ${preferences.bibleEdition}", "Bíblia padrão: ${preferences.bibleEdition}"), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    ContextInfoButton(t(pt, "Reading progress", "Progresso da leitura"), t(pt, "Readings are marked manually. Missed days do not reset your progress.", "Você marca as leituras manualmente. Dias perdidos não zeram seu progresso."), pt)
+                }
                 TextButton(onClick = {
                     val n = progress.nextUnreadPsalm ?: 1
                     val url = if (preferences.bibleEdition.contains("Ave Maria", ignoreCase = true) || preferences.bibleEdition.contains("Ave-Maria", ignoreCase = true)) "https://www.bibliaonline.com.br/avm/sl/$n" else "https://www.biblegateway.com/passage/?search=Psalm%20$n&version=RSVCE"
@@ -211,7 +213,6 @@ fun FaithScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPadd
                     SectionLabel(t(pt, "Prayer intentions", "Intenções de oração"), intentions.size.toString())
                     IconButton(onClick = { newIntention = true }) { Icon(Icons.Outlined.Add, contentDescription = t(pt, "Add intention", "Adicionar intenção")) }
                 }
-                Text(t(pt, "Keep intentions private; you can remove them at any time.", "Mantenha suas intenções privadas; você pode removê-las quando quiser."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 intentions.forEach { item ->
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(item.text, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

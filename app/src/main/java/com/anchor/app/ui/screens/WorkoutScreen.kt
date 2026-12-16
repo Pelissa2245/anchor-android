@@ -88,19 +88,8 @@ fun WorkoutScreen(vm: AnchorViewModel, contentPadding: PaddingValues) {
     ) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Column(Modifier.weight(1f)) { PageHeader(t(pt, "Training", "Treino"), t(pt, "Plan strength work and keep a real load history.", "Planeje seus treinos e acompanhe o histórico de cargas.")) }
+                Column(Modifier.weight(1f)) { PageHeader(t(pt, "Training", "Treino")) }
                 IconButton(onClick = { showPlanDialog = true }, modifier = Modifier.padding(top = 8.dp)) { Icon(Icons.Outlined.Add, contentDescription = t(pt, "Create workout plan", "Criar treino"), tint = MaterialTheme.colorScheme.primary) }
-            }
-        }
-        item {
-            AnchorCard(tint = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .7f)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.tertiary.copy(alpha = .18f)) { Icon(Icons.Outlined.FitnessCenter, null, modifier = Modifier.padding(11.dp), tint = MaterialTheme.colorScheme.tertiary) }
-                    Column(Modifier.weight(1f)) {
-                        Text(t(pt, "Train for health and strength", "Treine por saúde e força"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Text(t(pt, "Track sets, repetitions, and kilograms. Progress is personal; no body or leaderboard scores.", "Registre séries, repetições e quilos. O progresso é pessoal, sem notas corporais ou rankings."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
-                    }
-                }
             }
         }
         active?.let { session ->
@@ -120,7 +109,7 @@ fun WorkoutScreen(vm: AnchorViewModel, contentPadding: PaddingValues) {
         item { SectionLabel(t(pt, "Your training plans", "Seus treinos"), plans.size.toString()) }
         if (plans.isEmpty()) item {
             AnchorCard {
-                Text(t(pt, "Create a routine that fits your week.", "Crie uma rotina que se encaixe na sua semana."), style = MaterialTheme.typography.titleSmall)
+                Text(t(pt, "No training plans yet.", "Nenhum treino criado ainda."), style = MaterialTheme.typography.titleSmall)
                 Text(t(pt, "Add exercises, choose target sets and reps, and record the load you actually used.", "Adicione exercícios, defina séries e repetições e registre a carga que realmente usou."), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 5.dp))
                 Button(onClick = { showPlanDialog = true }, modifier = Modifier.padding(top = 12.dp)) { Text(t(pt, "Create first plan", "Criar primeiro treino")) }
             }
@@ -155,7 +144,7 @@ fun WorkoutScreen(vm: AnchorViewModel, contentPadding: PaddingValues) {
         }
         item { SectionLabel(t(pt, "Session history", "Histórico de treinos"), "${sessions.count { it.completedAt != null }}") }
         if (sessions.none { it.completedAt != null }) item {
-            Text(t(pt, "Completed workouts will appear here with their logged sets and loads.", "Os treinos concluídos aparecerão aqui com séries e cargas registradas."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+            Text(t(pt, "No completed workouts yet.", "Nenhum treino concluído ainda."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         }
         items(sessions.filter { it.completedAt != null }.take(15), key = { it.id }) { session ->
             WorkoutHistoryCard(session, sets.filter { it.sessionId == session.id }, pt)
@@ -378,7 +367,6 @@ private fun LogWorkoutSetDialog(
                 }
                 OutlinedTextField(rpe, { rpe = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, label = { Text(t(pt, "Effort (optional, 1–10)", "Esforço (opcional, 1–10)")) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                 if (lastLoad != null || priorBest != null) Text(t(pt, "History: last $lastLoad kg · best $priorBest kg", "Histórico: última $lastLoad kg · melhor $priorBest kg"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
-                Text(t(pt, "Load is stored by date and exercise. Compare only with your own previous sessions.", "A carga é salva por data e exercício. Compare apenas com seus próprios treinos anteriores."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
             }
         },
         confirmButton = { Button(onClick = { exercise?.let { onSave(it, reps.toIntOrNull() ?: 10, load.replace(',', '.').toDoubleOrNull() ?: 0.0, rpe.replace(',', '.').toDoubleOrNull()?.coerceIn(1.0, 10.0)) } }, enabled = exercise != null) { Text(t(pt, "Save set", "Salvar série")) } },

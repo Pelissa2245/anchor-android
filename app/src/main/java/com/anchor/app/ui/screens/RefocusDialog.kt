@@ -79,7 +79,6 @@ fun RefocusDialog(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(t(pt, "Refocus", "Retomar o foco"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                        Text(t(pt, "You can pause, change the suggestion, or leave at any time.", "Você pode pausar, mudar a sugestão ou sair quando quiser."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, contentDescription = t(pt, "Exit Refocus", "Sair do Retomar o foco")) }
                 }

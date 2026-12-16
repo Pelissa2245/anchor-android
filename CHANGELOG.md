@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.3.0 — ajustes por categoria
+
+- Organiza os ajustes em categorias com ícones e navegação própria.
+- Move explicações para janelas de informação e mostra orientações de instalação ao encontrar uma atualização.
+- Reduz textos auxiliares nas telas principais e acrescenta ação explícita para editar pilares.
+
 ## 0.2.1 — validação no Redmi e correções
 
 - Corrige a gravação simultânea da leitura, das notas e do favorito de um Salmo.

@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -39,6 +40,16 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import com.anchor.app.ui.theme.argbColor
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -57,11 +68,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -112,6 +125,15 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
     var downloadedApk by remember { mutableStateOf<File?>(null) }
     var isCheckingUpdate by remember { mutableStateOf(false) }
     var isDownloadingUpdate by remember { mutableStateOf(false) }
+    var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedCategory = categoryName?.let { name -> SettingsCategory.entries.firstOrNull { it.name == name } }
+    var showInfo by rememberSaveable { mutableStateOf(false) }
+    var showUpdateInfo by remember { mutableStateOf(false) }
+    var deletePillar by remember { mutableStateOf<com.anchor.app.data.local.PillarEntity?>(null) }
+    BackHandler(enabled = selectedCategory != null) {
+        categoryName = null
+        showInfo = false
+    }
     var showSupport by remember { mutableStateOf(false) }
     var showAddPillar by remember { mutableStateOf(false) }
     var showEditPillar by remember { mutableStateOf<com.anchor.app.data.local.PillarEntity?>(null) }
@@ -156,19 +178,46 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
         if (granted) scope.launch { app.preferences.setRemindersEnabled(true) }
     }
 
+    fun downloadUpdate() {
+        val release = latestUpdate ?: return
+        scope.launch {
+            isDownloadingUpdate = true
+            try {
+                downloadedApk = updater.downloadAndVerify(release)
+                updateStatus = t(pt, "Download and verification complete.", "Download e verificação concluídos.")
+            } catch (error: Exception) {
+                downloadedApk = null
+                updateStatus = error.message ?: t(pt, "Download or verification failed.", "Falha no download ou na verificação.")
+            } finally { isDownloadingUpdate = false }
+        }
+    }
+
+    key(selectedCategory) {
     LazyColumn(
         Modifier.fillMaxSize().padding(contentPadding),
         contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 124.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp),
     ) {
-        item { PageHeader(t(pt, "Settings", "Ajustes"), t(pt, "Make Anchor work the way you do.", "Configure o Anchor para funcionar do seu jeito.")) }
         item {
+            if (selectedCategory == null) {
+                PageHeader(t(pt, "Settings", "Ajustes"))
+            } else {
+                SettingsDetailHeader(selectedCategory, pt, onBack = { categoryName = null; showInfo = false }, onInfo = { showInfo = true })
+            }
+        }
+        if (selectedCategory == null) {
+            SettingsCategory.entries.forEach { category ->
+                item(key = category.name) {
+                    SettingsCategoryRow(category, pt) { categoryName = category.name }
+                }
+            }
+        }
+        if (selectedCategory == SettingsCategory.APPEARANCE) item {
             AnchorCard {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Icons.Outlined.Palette, null, tint = MaterialTheme.colorScheme.primary)
                     Column(Modifier.weight(1f)) {
                         Text(t(pt, "Appearance", "Aparência"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text(t(pt, "Choose the tone that feels comfortable.", "Escolha o tema que lhe agrada."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
@@ -186,7 +235,7 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
                 }
             }
         }
-        item {
+        if (selectedCategory == SettingsCategory.REMINDERS) item {
             AnchorCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.NotificationsNone, null, tint = MaterialTheme.colorScheme.secondary)
@@ -197,7 +246,6 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
                         } else scope.launch { app.preferences.setRemindersEnabled(enabled) }
                     })
                 }
-                Text(t(pt, "Notifications are paused until you turn them on. Android and HyperOS may delay background delivery.", "As notificações ficam pausadas até você ativá-las. Android e HyperOS podem atrasar a entrega em segundo plano."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 5.dp))
                 Text(t(pt, "Profile", "Perfil"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 14.dp))
                 val profileRows = listOf(
                     listOf("HOME", "AWAY"),
@@ -222,7 +270,7 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
                     "SLEEP" -> t(pt, "No reminders", "Sem lembretes")
                     else -> "60–120 min"
                 }
-                Text(t(pt, "Selected profile interval: $intervalLabel. Focus timing is best effort and can run late.", "Intervalo do perfil: $intervalLabel. O horário do foco é aproximado e pode atrasar."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 7.dp))
+                Text(intervalLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 7.dp))
                 Text(t(pt, "Quiet hours", "Silêncio"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 14.dp))
                 Text(t(pt, "From ${startHour.toInt()}:00 to ${endHour.toInt()}:00", "Das ${startHour.toInt()}:00 às ${endHour.toInt()}:00"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Slider(startHour, { startHour = it }, valueRange = 0f..23f, steps = 22, onValueChangeFinished = { scope.launch { app.preferences.setQuietHours(startHour.toInt(), endHour.toInt()) } })
@@ -261,7 +309,6 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
                 Row(Modifier.fillMaxWidth().padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(t(pt, "Family-style encouragement", "Mensagens em tom familiar"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text(t(pt, "Fictional caring messages in a voice you choose. They are written by Anchor, not sent by your family.", "Mensagens fictícias e acolhedoras no tom escolhido. São escritas pelo Anchor, não enviadas pela sua família."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = preferences.familyStyleEnabled, onCheckedChange = { enabled -> scope.launch { app.preferences.setFamilyStyle(enabled, preferences.familyStyle) } })
                 }
@@ -272,7 +319,11 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
                         }
                     }
                 }
-                Text(t(pt, "Privacy", "Privacidade"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
+            }
+        }
+        if (selectedCategory == SettingsCategory.PRIVACY) item {
+            AnchorCard {
+                Text(t(pt, "Notification privacy", "Privacidade das notificações"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 listOf("FULL", "GENERIC_LOCK", "GENERIC_ALL").forEach { mode ->
                     Row(Modifier.fillMaxWidth().clickable { scope.launch { app.preferences.setPrivacyMode(mode) } }, verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(preferences.privacyMode == mode, { scope.launch { app.preferences.setPrivacyMode(mode) } })
@@ -282,10 +333,9 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
                 Button(onClick = { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) { Text(t(pt, "Open Android notification settings", "Abrir ajustes de notificações do Android")) }
             }
         }
-        item {
+        if (selectedCategory == SettingsCategory.LOCATION) item {
             AnchorCard {
                 Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.LocationOn, null, tint = MaterialTheme.colorScheme.tertiary); Text(t(pt, "Home reminder area", "Área de lembrete de casa"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 9.dp)) }
-                Text(t(pt, "Save one encrypted home location for enter/exit transitions. Anchor does not keep location history or send coordinates away.", "Salve uma localização de casa criptografada para transições de entrada/saída. O Anchor não guarda histórico nem envia coordenadas."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 7.dp))
                 Text(t(pt, "Radius: ${radius.toInt()} m", "Raio: ${radius.toInt()} m"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
                 Slider(radius, { radius = it }, valueRange = 50f..500f, steps = 8, onValueChangeFinished = {
                     if (preferences.homeGeofenceCipher.isNotBlank()) scope.launch {
@@ -302,10 +352,9 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
                     if (preferences.homeGeofenceCipher.isNotBlank()) OutlinedButton(onClick = { scope.launch { runCatching { GeofenceManager.clearHome(context) }; locationMessage = t(pt, "Home geofence removed.", "Geocerca de casa removida.") } }) { Text(t(pt, "Remove", "Remover")) }
                 }
                 if (locationMessage.isNotBlank()) Text(locationMessage, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(top = 6.dp))
-                Text(t(pt, "Needs precise location and background access. Home transitions can take a few minutes; manual profiles remain available.", "Precisa de localização precisa e acesso em segundo plano. As transições podem levar alguns minutos; perfis manuais continuam disponíveis."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
         }
-        item {
+        if (selectedCategory == SettingsCategory.WATER) item {
             var glass by remember(preferences.waterGlassMl) { mutableStateOf(preferences.waterGlassMl.toFloat()) }
             var target by remember(preferences.waterTargetMl) { mutableStateOf(preferences.waterTargetMl.toFloat()) }
             var interval by remember(preferences.waterIntervalMinutes) { mutableStateOf(preferences.waterIntervalMinutes.toFloat()) }
@@ -320,32 +369,24 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
                     Text(t(pt, "Water reminders", "Lembretes de água"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 10.dp).weight(1f))
                     Switch(checked = preferences.waterRemindersEnabled, onCheckedChange = { saveWater(it) })
                 }
-                Text(
-                    if (preferences.remindersEnabled) t(pt, "Log a glass directly from the notification. Reminders pause once your personal target is reached.", "Registre um copo diretamente na notificação. Os lembretes pausam ao alcançar sua meta pessoal.")
-                    else t(pt, "Turn on the main reminder switch above to receive water notifications.", "Ative o controle geral de lembretes acima para receber notificações de água."),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
                 Text(t(pt, "Glass size: ${glass.toInt()} ml", "Tamanho do copo: ${glass.toInt()} ml"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
                 Slider(glass, { glass = it }, valueRange = 100f..500f, steps = 7, onValueChangeFinished = { saveWater() })
                 Text(t(pt, "Personal daily target: ${target.toInt()} ml", "Meta diária pessoal: ${target.toInt()} ml"), style = MaterialTheme.typography.labelLarge)
                 Slider(target, { target = it }, valueRange = 250f..5000f, steps = 18, onValueChangeFinished = { saveWater() })
                 Text(t(pt, "Reminder interval: ${interval.toInt()} min", "Intervalo dos lembretes: ${interval.toInt()} min"), style = MaterialTheme.typography.labelLarge)
                 Slider(interval, { interval = it }, valueRange = 30f..240f, steps = 6, onValueChangeFinished = { saveWater() })
-                Text(t(pt, "Quiet hours and the daily notification limit apply. Android may deliver reminders later.", "O horário de silêncio e o limite diário de notificações são respeitados. O Android pode entregar os lembretes mais tarde."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        item {
+        if (selectedCategory == SettingsCategory.SLEEP) item {
             AnchorCard {
                 Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.Security, null, tint = MaterialTheme.colorScheme.primary); Text(t(pt, "Sleep and rest", "Sono e descanso"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 9.dp)) }
-                Text(t(pt, "Choose your own target. These numbers are personal settings, not a medical assessment.", "Escolha sua meta pessoal. Esses números são configurações suas, não uma avaliação médica."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                 Text(t(pt, "Bedtime target: ${sleepHour.toInt()}:00", "Horário-alvo: ${sleepHour.toInt()}:00"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
                 Slider(sleepHour, { sleepHour = it }, valueRange = 18f..23f, steps = 4, onValueChangeFinished = { scope.launch { app.preferences.setSleepTargets(sleepHour.toInt() * 60, (sleepGoalHours * 60).toInt()) } })
                 Text(t(pt, "Sleep duration target: ${sleepGoalHours.toInt()} hours", "Duração-alvo: ${sleepGoalHours.toInt()} horas"), style = MaterialTheme.typography.labelLarge)
                 Slider(sleepGoalHours, { sleepGoalHours = it }, valueRange = 6f..10f, steps = 7, onValueChangeFinished = { scope.launch { app.preferences.setSleepTargets(sleepHour.toInt() * 60, (sleepGoalHours * 60).toInt()) } })
             }
         }
-        item {
+        if (selectedCategory == SettingsCategory.DIAGNOSTICS) item {
             AnchorCard {
                 Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.BatterySaver, null, tint = MaterialTheme.colorScheme.secondary); Text(t(pt, "HyperOS reliability guide", "Guia de confiabilidade no HyperOS"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 9.dp)) }
                 Text(t(pt, "Device: ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}", "Aparelho: ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
@@ -361,16 +402,13 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
                         Text(if (enabled) t(pt, "Ready", "Ativo") else t(pt, "Needs attention", "Requer atenção"), style = MaterialTheme.typography.labelSmall, color = if (enabled) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary)
                     }
                 }
-                Text(t(pt, "On Xiaomi/Redmi/POCO: allow Autostart for Anchor; set Battery saver to No restrictions; allow notifications on the lock screen; then check Android notification channels.", "Em Xiaomi/Redmi/POCO: permita Inicialização automática para Anchor; defina Economia de bateria como Sem restrições; permita notificações na tela bloqueada; confira os canais de notificação do Android."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
-                Text(t(pt, "WorkManager periodic work has a 15-minute minimum and is not exact. Anchor uses one-time requests; background delivery still depends on Android, battery saver, and HyperOS. Android force-stop pauses work until the app is opened again.", "Trabalho periódico do WorkManager tem mínimo de 15 minutos e não é exato. O Anchor usa solicitações únicas; a entrega em segundo plano depende do Android, economia de bateria e HyperOS. Forçar parada pausa o trabalho até abrir o app novamente."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                 OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(t(pt, "Open Anchor app settings", "Abrir ajustes do Anchor")) }
             }
         }
-        item {
+        if (selectedCategory == SettingsCategory.UPDATES) item {
             AnchorCard {
                 Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.Update, null, tint = MaterialTheme.colorScheme.primary); Text(t(pt, "Update Anchor", "Atualizar Anchor"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 9.dp)) }
-                Text(t(pt, "Installed version $currentVersion. Check the public Anchor release and download the signed APK here.", "Versão instalada $currentVersion. Confira a versão pública do Anchor e baixe o APK assinado por aqui."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-                Text(t(pt, "Android always asks you to confirm an APK installation. Anchor cannot install updates silently. Allow this app to install unknown apps once, then confirm each system prompt.", "O Android sempre pede sua confirmação para instalar um APK. O Anchor não instala atualizações em silêncio. Permita que este app instale apps desconhecidos uma vez e confirme cada solicitação do sistema."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 8.dp))
+                Text(t(pt, "Installed version $currentVersion", "Versão instalada $currentVersion"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp)) {
                     Button(onClick = {
                         scope.launch {
@@ -379,25 +417,16 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
                             try {
                                 when (val result = updater.checkForUpdate()) {
                                     is UpdateCheckResult.Current -> { latestUpdate = null; updateStatus = t(pt, "You have the latest release (${result.versionName}).", "Você já tem a versão mais recente (${result.versionName}).") }
-                                    is UpdateCheckResult.Available -> { latestUpdate = result.release; updateStatus = t(pt, "Version ${result.release.versionName} is ready to download.", "A versão ${result.release.versionName} está pronta para baixar.") }
+                                    is UpdateCheckResult.Available -> { latestUpdate = result.release; downloadedApk = null; showUpdateInfo = true; updateStatus = t(pt, "Version ${result.release.versionName} is ready to download.", "A versão ${result.release.versionName} está pronta para baixar.") }
                                 }
                             } catch (error: Exception) {
                                 updateStatus = error.message ?: t(pt, "Could not check GitHub releases.", "Não foi possível consultar as versões no GitHub.")
                             } finally { isCheckingUpdate = false }
                         }
                     }, modifier = Modifier.weight(1f), enabled = !isCheckingUpdate) { Text(if (isCheckingUpdate) t(pt, "Checking…", "Verificando…") else t(pt, "Check update", "Verificar atualização")) }
-                    if (latestUpdate != null) OutlinedButton(onClick = {
-                        scope.launch {
-                            isDownloadingUpdate = true
-                            try {
-                                downloadedApk = updater.downloadAndVerify(latestUpdate!!)
-                                updateStatus = t(pt, "Download and SHA-256/signature checks passed. Ready to install.", "Download e verificações SHA-256/assinatura concluídos. Pronto para instalar.")
-                            } catch (error: Exception) {
-                                downloadedApk = null
-                                updateStatus = error.message ?: t(pt, "Download or verification failed.", "Falha no download ou na verificação.")
-                            } finally { isDownloadingUpdate = false }
-                        }
-                    }, enabled = !isDownloadingUpdate) { Text(if (isDownloadingUpdate) t(pt, "Downloading…", "Baixando…") else t(pt, "Download", "Baixar")) }
+                    if (latestUpdate != null) OutlinedButton(onClick = { downloadUpdate() }, enabled = !isDownloadingUpdate) {
+                        Text(if (isDownloadingUpdate) t(pt, "Downloading…", "Baixando…") else t(pt, "Download", "Baixar"))
+                    }
                 }
                 downloadedApk?.let { file ->
                     Button(onClick = {
@@ -410,38 +439,46 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
                     }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(t(pt, "Install update", "Instalar atualização")) }
                 }
                 if (updateStatus.isNotBlank()) Text(updateStatus, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(top = 8.dp))
-                latestUpdate?.releaseNotes?.takeIf(String::isNotBlank)?.let { Text(it.take(500), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 7.dp)) }
+                if (latestUpdate?.releaseNotes?.isNotBlank() == true) TextButton(onClick = { showUpdateInfo = true }) { Text(t(pt, "Release details", "Detalhes da versão")) }
             }
         }
-        item {
+        if (selectedCategory == SettingsCategory.SUPPORT) item {
             AnchorCard {
                 Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.SupportAgent, null, tint = MaterialTheme.colorScheme.tertiary); Text(t(pt, "Support someone", "Apoiar alguém"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 9.dp)) }
-                Text(t(pt, "A small, direct check-in can help a friend feel less alone. Anchor does not send messages automatically.", "Uma mensagem simples e direta pode ajudar um amigo a se sentir menos sozinho. O Anchor não envia mensagens automaticamente."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 7.dp))
                 Button(onClick = { showSupport = true }, modifier = Modifier.fillMaxWidth().padding(top = 9.dp)) { Text(t(pt, "Open support options", "Abrir opções de apoio")) }
             }
         }
-        item {
+        if (selectedCategory == SettingsCategory.PILLARS) item {
             AnchorCard {
                 Row(verticalAlignment = Alignment.CenterVertically) { Text(t(pt, "Personal development pillars", "Pilares de desenvolvimento"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f)); IconButton(onClick = { showAddPillar = true }) { Icon(Icons.Outlined.Add, contentDescription = t(pt, "Add pillar", "Adicionar pilar")) } }
                 pillars.forEach { pillar ->
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(pillar.enabled, { enabled -> vm.setPillarEnabled(pillar, enabled) })
-                        Column(Modifier.weight(1f).clickable { showEditPillar = pillar; pillarName = pillar.name; pillarDescription = pillar.description }) {
-                            Text(pillarLabel(pillar, pt), style = MaterialTheme.typography.bodyMedium)
-                            if (pillar.description.isNotBlank()) Text(pillar.description, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        val label = pillarLabel(pillar, pt)
+                        val icon = when (pillar.icon) {
+                            "auto_awesome" -> Icons.Outlined.AutoAwesome
+                            "psychology" -> Icons.Outlined.Psychology
+                            "favorite" -> Icons.Outlined.FavoriteBorder
+                            "groups" -> Icons.Outlined.Groups
+                            "shield" -> Icons.Outlined.Shield
+                            else -> Icons.Outlined.Tune
                         }
-                        if (pillar.isCustom) IconButton(onClick = { vm.deletePillar(pillar.id) }) { Icon(Icons.Outlined.DeleteOutline, contentDescription = t(pt, "Delete pillar", "Excluir pilar")) }
+                        Icon(icon, null, tint = argbColor(pillar.colorHex), modifier = Modifier.padding(start = 4.dp, end = 10.dp))
+                        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        IconButton(onClick = { showEditPillar = pillar; pillarName = pillar.name; pillarDescription = pillar.description }) {
+                            Icon(Icons.Outlined.Edit, contentDescription = t(pt, "Edit $label", "Editar $label"))
+                        }
+                        Switch(pillar.enabled, { enabled -> vm.setPillarEnabled(pillar, enabled) },
+                            modifier = Modifier.semantics { contentDescription = label })
+                        if (pillar.isCustom) IconButton(onClick = { deletePillar = pillar }) { Icon(Icons.Outlined.DeleteOutline, contentDescription = t(pt, "Delete pillar", "Excluir pilar")) }
                     }
                 }
-                Text(t(pt, "Tap a pillar name to edit it. Existing records keep their history.", "Toque no nome de um pilar para editá-lo. Os registros existentes mantêm o histórico."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
         }
-        item {
+        if (selectedCategory == SettingsCategory.PROGRESSION) item {
             AnchorCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(t(pt, "Gentle progression", "Progressão gentil"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text(t(pt, "Personal milestones and cosmetic tokens are optional. No public comparisons.", "Marcos pessoais e moedas cosméticas são opcionais. Sem comparações públicas."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = preferences.gamificationEnabled, onCheckedChange = { scope.launch { app.preferences.setGamification(it) } })
                 }
@@ -449,6 +486,28 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
         }
     }
 
+    }
+    if (showInfo && selectedCategory != null) SettingsInfoDialog(selectedCategory, pt) { showInfo = false }
+    if (showUpdateInfo && latestUpdate != null) AlertDialog(
+        onDismissRequest = { showUpdateInfo = false },
+        title = { Text(t(pt, "Update available", "Atualização disponível")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(t(pt, "Anchor ${latestUpdate!!.versionName}", "Anchor ${latestUpdate!!.versionName}"), style = MaterialTheme.typography.titleMedium)
+                Text(t(pt, "Android asks you to confirm APK installation. If needed, allow Anchor to install unknown apps in the system settings.", "O Android pede confirmação para instalar o APK. Se necessário, permita que o Anchor instale apps desconhecidos nos ajustes do sistema."))
+                latestUpdate?.releaseNotes?.takeIf(String::isNotBlank)?.let { Text(it.take(500), style = MaterialTheme.typography.bodySmall) }
+            }
+        },
+        confirmButton = { Button(onClick = { showUpdateInfo = false; downloadUpdate() }) { Text(t(pt, "Download", "Baixar")) } },
+        dismissButton = { TextButton(onClick = { showUpdateInfo = false }) { Text(t(pt, "Later", "Depois")) } },
+    )
+    deletePillar?.let { pillar -> AlertDialog(
+        onDismissRequest = { deletePillar = null },
+        title = { Text(t(pt, "Delete pillar?", "Excluir pilar?")) },
+        text = { Text(pillarLabel(pillar, pt)) },
+        confirmButton = { TextButton(onClick = { vm.deletePillar(pillar.id); deletePillar = null }) { Text(t(pt, "Delete", "Excluir")) } },
+        dismissButton = { TextButton(onClick = { deletePillar = null }) { Text(t(pt, "Cancel", "Cancelar")) } },
+    ) }
     if (showSupport) SupportCenterDialog(pt, onDismiss = { showSupport = false })
     if (showAddPillar) AlertDialog(
         onDismissRequest = { showAddPillar = false },

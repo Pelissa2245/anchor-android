@@ -228,7 +228,7 @@ fun TodayScreen(
             }
         }
         if (preferences.gamificationEnabled) item {
-            Text(t(pt, "${todayCount} personal victories today. Every honest step counts.", "$todayCount conquistas pessoais hoje. Cada passo sincero conta."), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+            Text(t(pt, "${todayCount} personal victories today", "$todayCount conquistas pessoais hoje"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         }
     }
 }
