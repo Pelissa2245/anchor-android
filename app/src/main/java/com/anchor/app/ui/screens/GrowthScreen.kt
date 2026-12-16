@@ -126,7 +126,7 @@ fun GrowthScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPad
                     val count = victories.count { it.pillarId == pillar.id }
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         androidx.compose.foundation.layout.Box(Modifier.size(10.dp).background(argbColor(pillar.colorHex), androidx.compose.foundation.shape.CircleShape))
-                        Text(pillar.name, modifier = Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium)
+                        Text(pillarLabel(pillar, pt), modifier = Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium)
                         Text(count.toString(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     }
                     androidx.compose.material3.LinearProgressIndicator(
@@ -197,7 +197,7 @@ fun GrowthScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPad
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text(victory.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
-                        Text("${victory.localDate} · ${pillar?.name ?: t(pt, "Personal", "Pessoal")}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${victory.localDate} · ${pillar?.let { pillarLabel(it, pt) } ?: t(pt, "Personal", "Pessoal")}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 if (victory.note.isNotBlank()) Text(victory.note, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 9.dp))

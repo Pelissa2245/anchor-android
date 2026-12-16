@@ -120,9 +120,10 @@ class AnchorViewModel(
     fun setPsalmCompleted(number: Int, completed: Boolean) = viewModelScope.launch {
         repository.setPsalmCompleted(number, completed, preferenceStore.preferences.first().gamificationEnabled)
     }
-    fun savePsalmReflection(number: Int, reflection: String) = viewModelScope.launch { repository.savePsalmReflection(number, reflection) }
-    fun setPsalmFavorite(number: Int, favorite: Boolean) = viewModelScope.launch { repository.setPsalmFavorite(number, favorite) }
-    fun saveFavoritePassage(number: Int, text: String) = viewModelScope.launch { repository.saveFavoritePassage(number, text) }
+    fun savePsalmDetails(number: Int, reflection: String, passage: String, favorite: Boolean, markCompleted: Boolean) =
+        viewModelScope.launch {
+            repository.savePsalmDetails(number, reflection, passage, favorite, markCompleted, preferenceStore.preferences.first().gamificationEnabled)
+        }
 
     fun saveJournal(date: LocalDate, answers: List<String>) = viewModelScope.launch {
         repository.saveJournal(

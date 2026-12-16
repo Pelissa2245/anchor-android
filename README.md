@@ -2,7 +2,7 @@
 
 Aplicativo Android nativo, offline-first, para acompanhar hábitos, fé, bem-estar, treino e pequenas vitórias. O Anchor evita placares sociais e linguagem de culpa: progresso é pessoal e registros passados não são apagados por um dia difícil.
 
-> **Status: alpha 0.2.0.** Esta versão adiciona a navegação flutuante, cartões com aparência de vidro e lembretes de água acionáveis. Ela ainda não representa todos os itens da visão completa. Leia [limitações conhecidas](docs/ARCHITECTURE.md#escopo-da-alpha-010) antes de compartilhar.
+> **Status: alpha 0.2.1.** Esta versão adiciona a navegação flutuante, cartões com aparência de vidro e lembretes de água acionáveis. Ela ainda não representa todos os itens da visão completa. Leia [limitações conhecidas](docs/ARCHITECTURE.md#escopo-da-alpha-010) antes de compartilhar.
 
 ## O que esta alpha já traz
 
@@ -37,5 +37,6 @@ O APK de desenvolvimento fica em `app/build/outputs/apk/debug/app-debug.apk`. Pa
 - [Privacidade](docs/PRIVACY.md)
 - [Configuração em Xiaomi, Redmi e POCO / HyperOS](docs/HYPEROS.md)
 - [Histórico de versões](CHANGELOG.md)
+- [Testes no Redmi Note 12 Pro 5G](docs/DEVICE_QA_2026-12-16.md)
 
 Para apoio em crise no Brasil, o CVV oferece atendimento gratuito pelo **188**, 24 horas. O Anchor não monitora risco, não envia alertas a terceiros e não substitui ajuda profissional ou emergencial.

@@ -1,5 +1,13 @@
 # Histórico
 
+## 0.2.1 — validação no Redmi e correções
+
+- Corrige a gravação simultânea da leitura, das notas e do favorito de um Salmo.
+- Usa o idioma escolhido no Anchor nos diálogos de conquista e treino.
+- Localiza os nomes dos pilares padrão e dos livros bíblicos nas referências.
+- Acrescenta teste instrumentado para persistência de Salmos e teste unitário de referências.
+- Registra os resultados da verificação em aparelho físico.
+
 ## 0.2.0 — interface e hidratação
 
 - Navegação flutuante com cinco abas, seleção preenchida e ação rápida de conquista.

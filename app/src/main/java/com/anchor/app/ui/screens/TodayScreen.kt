@@ -111,7 +111,7 @@ fun TodayScreen(
                         Text(if (pt) reflection.portuguese else reflection.english, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.height(10.dp))
                         Text(t(pt, "Original reflection · Scripture reference, not a quotation", "Reflexão original · referência bíblica, não uma citação"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(reflection.bibleReference, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                        Text(com.anchor.app.content.BibleReferenceLabels.localized(reflection.bibleReference, pt), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                     }
                     Icon(Icons.Outlined.AutoAwesome, null, tint = MaterialTheme.colorScheme.secondary)
                 }

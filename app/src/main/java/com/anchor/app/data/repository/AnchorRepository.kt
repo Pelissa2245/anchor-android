@@ -126,19 +126,25 @@ class AnchorRepository(private val db: AnchorDatabase) {
         }
     }
 
-    suspend fun savePsalmReflection(number: Int, reflection: String) {
-        val previous = db.psalmDao().get(number)
-        db.psalmDao().upsert((previous ?: PsalmReadingEntity(psalmNumber = number)).copy(reflection = reflection))
-    }
-
-    suspend fun setPsalmFavorite(number: Int, favorite: Boolean) {
-        val previous = db.psalmDao().get(number)
-        db.psalmDao().upsert((previous ?: PsalmReadingEntity(psalmNumber = number)).copy(favorite = favorite))
-    }
-
-    suspend fun saveFavoritePassage(number: Int, passage: String) {
-        val previous = db.psalmDao().get(number)
-        db.psalmDao().upsert((previous ?: PsalmReadingEntity(psalmNumber = number)).copy(favoritePassage = passage))
+    suspend fun savePsalmDetails(
+        number: Int,
+        reflection: String,
+        passage: String,
+        favorite: Boolean,
+        markCompleted: Boolean,
+        awardTokens: Boolean = true,
+    ) {
+        db.withTransaction {
+            val previous = db.psalmDao().get(number) ?: PsalmReadingEntity(psalmNumber = number)
+            db.psalmDao().upsert(previous.copy(
+                reflection = reflection,
+                favoritePassage = passage,
+                favorite = favorite,
+            ))
+            if (markCompleted && previous.completedAt == null) {
+                setPsalmCompleted(number, true, awardTokens)
+            }
+        }
     }
 
     suspend fun saveJournal(entry: JournalEntryEntity) = db.journalDao().upsert(entry)

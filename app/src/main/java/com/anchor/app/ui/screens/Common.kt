@@ -97,8 +97,21 @@ fun ProgressRing(progress: Float, size: Dp = 74.dp, color: Color = MaterialTheme
     }
 }
 
+fun pillarLabel(pillar: PillarEntity, pt: Boolean): String {
+    val original = com.anchor.app.data.local.SeedData.pillars.firstOrNull { it.id == pillar.id }
+    if (!pt || original?.name != pillar.name) return pillar.name
+    return when (pillar.id) {
+        "spiritual" -> "Espiritual"
+        "mental" -> "Mental"
+        "physical" -> "Físico"
+        "social" -> "Social"
+        "character" -> "Caráter e disciplina"
+        else -> pillar.name
+    }
+}
+
 @Composable
-fun PillarTag(pillar: PillarEntity?, fallback: String) {
+fun PillarTag(pillar: PillarEntity?, fallback: String, pt: Boolean) {
     val color = pillar?.let { argbColor(it.colorHex) } ?: MaterialTheme.colorScheme.primary
     Box(
         Modifier
@@ -106,7 +119,7 @@ fun PillarTag(pillar: PillarEntity?, fallback: String) {
             .border(1.dp, color.copy(alpha = .3f), CircleShape)
             .padding(horizontal = 11.dp, vertical = 6.dp),
     ) {
-        Text(pillar?.name ?: fallback, color = color, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        Text(pillar?.let { pillarLabel(it, pt) } ?: fallback, color = color, style = MaterialTheme.typography.labelMedium, maxLines = 1)
     }
 }
 

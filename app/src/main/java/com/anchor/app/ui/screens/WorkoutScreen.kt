@@ -107,6 +107,7 @@ fun WorkoutScreen(vm: AnchorViewModel, contentPadding: PaddingValues) {
             item {
                 ActiveWorkoutCard(
                     session = session,
+                    pt = pt,
                     sets = sets.filter { it.sessionId == session.id },
                     exercises = exercises,
                     planExercises = planExercises.filter { it.planId == session.planId },
@@ -237,6 +238,7 @@ private fun WorkoutPlanCard(
 @Composable
 private fun ActiveWorkoutCard(
     session: WorkoutSessionEntity,
+    pt: Boolean,
     sets: List<WorkoutSetEntity>,
     exercises: List<ExerciseEntity>,
     planExercises: List<PlanExerciseEntity>,
@@ -244,7 +246,6 @@ private fun ActiveWorkoutCard(
     onAddSet: () -> Unit,
     onFinish: () -> Unit,
 ) {
-    val pt = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "pt"
     val volume = sets.sumOf { it.reps * it.loadKg }
     AnchorCard(tint = MaterialTheme.colorScheme.primaryContainer.copy(alpha = .66f)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -370,7 +371,7 @@ private fun LogWorkoutSetDialog(
                     TextButton(onClick = { menu = true }) { Text(exercise?.let { if (pt) it.namePt else it.nameEn } ?: t(pt, "Choose an exercise", "Escolher exercício")) }
                     DropdownMenu(menu, onDismissRequest = { menu = false }) { exercises.forEach { item -> DropdownMenuItem(text = { Text(if (pt) item.namePt else item.nameEn) }, onClick = { selected = item.id; menu = false }) } }
                 }
-                Text(t(pt, "${sessionSets.count { it.exerciseId == selected } + 1}ª série", "Set ${sessionSets.count { it.exerciseId == selected } + 1}"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
+                Text(t(pt, "Set ${sessionSets.count { it.exerciseId == selected } + 1}", "${sessionSets.count { it.exerciseId == selected } + 1}ª série"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                     OutlinedTextField(reps, { reps = it.filter(Char::isDigit) }, label = { Text(t(pt, "Reps", "Repetições")) }, modifier = Modifier.weight(1f))
                     OutlinedTextField(load, { load = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, label = { Text(t(pt, "Load kg", "Carga kg")) }, modifier = Modifier.weight(1f))

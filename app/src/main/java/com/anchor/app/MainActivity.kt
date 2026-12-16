@@ -157,6 +157,7 @@ private fun AnchorRoot(vm: AnchorViewModel, preferences: AnchorPreferences) {
 
     if (showVictory) QuickVictoryDialog(
         pillars = pillars,
+        pt = pt,
         onDismiss = { showVictory = false },
         onSave = { title, pillarId, note -> vm.addVictory(title, pillarId, java.time.LocalDate.now(), note); showVictory = false },
     )

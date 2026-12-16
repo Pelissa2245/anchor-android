@@ -198,7 +198,7 @@ private fun GoalManagementCard(
                     Text(goal.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(goal.description.ifBlank { goalTargetLabel(goal, pt) }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                     Row(Modifier.padding(top = 9.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                        PillarTag(pillar, t(pt, "Pillar", "Pilar"))
+                        PillarTag(pillar, t(pt, "Pillar", "Pilar"), pt)
                         Text(statusLabel(GoalStatus.valueOf(goal.status), pt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -264,7 +264,7 @@ fun GoalEditorDialog(
         var type by remember { mutableStateOf(initial?.let { GoalType.from(it.type) } ?: GoalType.BINARY) }
         var frequency by remember { mutableStateOf(runCatching { GoalFrequency.valueOf(initial?.frequency ?: "DAILY") }.getOrDefault(GoalFrequency.DAILY)) }
         var target by remember { mutableStateOf(initial?.target?.let { if (it % 1 == 0.0) it.toInt().toString() else it.toString() } ?: "1") }
-        var unit by remember { mutableStateOf(initial?.unit ?: "times") }
+        var unit by remember { mutableStateOf(initial?.unit ?: t(pt, "times", "vezes")) }
         var startDate by remember { mutableStateOf(initial?.startDate ?: LocalDate.now().toString()) }
         var endDate by remember { mutableStateOf(initial?.endDate ?: "") }
         var notes by remember { mutableStateOf(initial?.privateNotes ?: "") }
@@ -286,9 +286,9 @@ fun GoalEditorDialog(
                     Text(t(pt, "Make it personal, measurable, and kind to your real life.", "Personalize, meça e mantenha a meta possível para sua vida."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
                     OutlinedTextField(name, { name = it }, label = { Text(t(pt, "Name", "Nome")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(description, { description = it }, label = { Text(t(pt, "Description (optional)", "Descrição (opcional)")) }, modifier = Modifier.fillMaxWidth().padding(top = 9.dp), minLines = 2)
-                    SelectorRow(t(pt, "Pillar", "Pilar"), pillars.firstOrNull { it.id == pillarId }?.name ?: t(pt, "Choose a pillar", "Escolher pilar"), pillarMenu, { pillarMenu = it }) { pillarMenu = true }
+                    SelectorRow(t(pt, "Pillar", "Pilar"), pillars.firstOrNull { it.id == pillarId }?.let { pillarLabel(it, pt) } ?: t(pt, "Choose a pillar", "Escolher pilar"), pillarMenu, { pillarMenu = it }) { pillarMenu = true }
                     DropdownMenu(expanded = pillarMenu, onDismissRequest = { pillarMenu = false }) {
-                        pillars.forEach { item -> DropdownMenuItem(text = { Text(item.name) }, onClick = { pillarId = item.id; colorHex = item.colorHex; pillarMenu = false }) }
+                        pillars.forEach { item -> DropdownMenuItem(text = { Text(pillarLabel(item, pt)) }, onClick = { pillarId = item.id; colorHex = item.colorHex; pillarMenu = false }) }
                     }
                     SelectorRow(t(pt, "Measurement", "Medição"), goalTypeLabel(type, pt), typeMenu, { typeMenu = it }) { typeMenu = true }
                     DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }) {
@@ -425,10 +425,10 @@ fun GoalLogDialog(goal: GoalEntity, pt: Boolean, onDismiss: () -> Unit, onSave: 
 @Composable
 fun QuickVictoryDialog(
     pillars: List<PillarEntity>,
+    pt: Boolean,
     onDismiss: () -> Unit,
     onSave: (String, String, String) -> Unit,
 ) {
-    val pt = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "pt"
     var title by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var pillarId by remember { mutableStateOf(pillars.firstOrNull()?.id ?: "character") }
@@ -441,8 +441,8 @@ fun QuickVictoryDialog(
                 Text(t(pt, "A meaningful action counts, even without a predefined goal.", "Uma ação significativa conta, mesmo sem uma meta predefinida."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(title, { title = it }, label = { Text(t(pt, "What did you do?", "O que você fez?")) }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
                 Box {
-                    TextButton(onClick = { menu = true }) { Text(pillars.firstOrNull { it.id == pillarId }?.name ?: t(pt, "Choose a pillar", "Escolher pilar")) }
-                    DropdownMenu(menu, onDismissRequest = { menu = false }) { pillars.forEach { item -> DropdownMenuItem(text = { Text(item.name) }, onClick = { pillarId = item.id; menu = false }) } }
+                    TextButton(onClick = { menu = true }) { Text(pillars.firstOrNull { it.id == pillarId }?.let { pillarLabel(it, pt) } ?: t(pt, "Choose a pillar", "Escolher pilar")) }
+                    DropdownMenu(menu, onDismissRequest = { menu = false }) { pillars.forEach { item -> DropdownMenuItem(text = { Text(pillarLabel(item, pt)) }, onClick = { pillarId = item.id; menu = false }) } }
                 }
                 OutlinedTextField(note, { note = it }, label = { Text(t(pt, "Private note (optional)", "Nota privada (opcional)")) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             }

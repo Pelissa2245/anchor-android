@@ -427,7 +427,7 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(pillar.enabled, { enabled -> vm.setPillarEnabled(pillar, enabled) })
                         Column(Modifier.weight(1f).clickable { showEditPillar = pillar; pillarName = pillar.name; pillarDescription = pillar.description }) {
-                            Text(pillar.name, style = MaterialTheme.typography.bodyMedium)
+                            Text(pillarLabel(pillar, pt), style = MaterialTheme.typography.bodyMedium)
                             if (pillar.description.isNotBlank()) Text(pillar.description, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (pillar.isCustom) IconButton(onClick = { vm.deletePillar(pillar.id) }) { Icon(Icons.Outlined.DeleteOutline, contentDescription = t(pt, "Delete pillar", "Excluir pilar")) }

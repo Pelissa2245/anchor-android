@@ -239,7 +239,14 @@ fun FaithScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPadd
     }
 
     selectedPsalm?.let { number ->
-        PsalmDetailDialog(number, readings.firstOrNull { it.psalmNumber == number }, pt, onDismiss = { selectedPsalm = null }, onToggleCompleted = { vm.setPsalmCompleted(number, it) }, onFavorite = { vm.setPsalmFavorite(number, it) }, onSaveReflection = { vm.savePsalmReflection(number, it) }, onSavePassage = { vm.saveFavoritePassage(number, it) })
+        PsalmDetailDialog(
+            number, readings.firstOrNull { it.psalmNumber == number }, pt,
+            onDismiss = { selectedPsalm = null },
+            onUndo = { vm.setPsalmCompleted(number, false) },
+            onSave = { reflection, passage, favorite, markCompleted ->
+                vm.savePsalmDetails(number, reflection, passage, favorite, markCompleted)
+            },
+        )
     }
     if (newIntention) AlertDialog(
         onDismissRequest = { newIntention = false },
@@ -281,7 +288,14 @@ private fun PrayerText(title: String, prayer: String) {
 }
 
 @Composable
-private fun PsalmDetailDialog(number: Int, reading: PsalmReadingEntity?, pt: Boolean, onDismiss: () -> Unit, onToggleCompleted: (Boolean) -> Unit, onFavorite: (Boolean) -> Unit, onSaveReflection: (String) -> Unit, onSavePassage: (String) -> Unit) {
+private fun PsalmDetailDialog(
+    number: Int,
+    reading: PsalmReadingEntity?,
+    pt: Boolean,
+    onDismiss: () -> Unit,
+    onUndo: () -> Unit,
+    onSave: (String, String, Boolean, Boolean) -> Unit,
+) {
     var reflection by remember(number, reading?.reflection) { mutableStateOf(reading?.reflection ?: "") }
     var passage by remember(number, reading?.favoritePassage) { mutableStateOf(reading?.favoritePassage ?: "") }
     var isFavorite by remember(number, reading?.favorite) { mutableStateOf(reading?.favorite ?: false) }
@@ -296,17 +310,17 @@ private fun PsalmDetailDialog(number: Int, reading: PsalmReadingEntity?, pt: Boo
                 OutlinedTextField(reflection, { reflection = it }, label = { Text(t(pt, "Private reflection (optional)", "Reflexão privada (opcional)")) }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), minLines = 3)
                 OutlinedTextField(passage, { passage = it }, label = { Text(t(pt, "Favorite passage (your own note)", "Trecho favorito (sua anotação)")) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), minLines = 2)
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { isFavorite = !isFavorite; onFavorite(isFavorite) }) { Icon(if (isFavorite) Icons.Outlined.Star else Icons.Outlined.StarBorder, contentDescription = t(pt, "Favorite", "Favorito"), tint = MaterialTheme.colorScheme.secondary) }
+                    IconButton(onClick = { isFavorite = !isFavorite }) { Icon(if (isFavorite) Icons.Outlined.Star else Icons.Outlined.StarBorder, contentDescription = t(pt, "Favorite", "Favorito"), tint = MaterialTheme.colorScheme.secondary) }
                     Text(t(pt, "Favorite this Psalm", "Favoritar este Salmo"), style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { onSaveReflection(reflection); onSavePassage(passage); if (!complete) onToggleCompleted(true); onDismiss() }) { Text(if (complete) t(pt, "Save notes", "Salvar notas") else t(pt, "Mark as read", "Marcar como lido")) }
+            Button(onClick = { onSave(reflection, passage, isFavorite, !complete); onDismiss() }) { Text(if (complete) t(pt, "Save notes", "Salvar notas") else t(pt, "Mark as read", "Marcar como lido")) }
         },
         dismissButton = {
             Row {
-                if (complete) TextButton(onClick = { onToggleCompleted(false); onDismiss() }) { Text(t(pt, "Undo reading", "Desmarcar leitura")) }
+                if (complete) TextButton(onClick = { onUndo(); onDismiss() }) { Text(t(pt, "Undo reading", "Desmarcar leitura")) }
                 TextButton(onClick = onDismiss) { Text(t(pt, "Close", "Fechar")) }
             }
         },
