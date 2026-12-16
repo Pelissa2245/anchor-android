@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anchor.app.data.local.PillarEntity
+import com.anchor.app.ui.theme.argbColor
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -99,7 +100,7 @@ fun ProgressRing(progress: Float, size: Dp = 74.dp, color: Color = MaterialTheme
 
 @Composable
 fun PillarTag(pillar: PillarEntity?, fallback: String) {
-    val color = pillar?.let { Color(it.colorHex.toULong()) } ?: MaterialTheme.colorScheme.primary
+    val color = pillar?.let { argbColor(it.colorHex) } ?: MaterialTheme.colorScheme.primary
     Box(
         Modifier
             .background(color.copy(alpha = .14f), CircleShape)

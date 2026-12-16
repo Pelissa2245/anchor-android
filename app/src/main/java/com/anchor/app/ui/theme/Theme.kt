@@ -8,6 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.anchor.app.data.local.CosmeticSkinEntity
 
+/** Converts stored 0xAARRGGBB values to Compose's packed sRGB Color representation. */
+fun argbColor(argb: Long): Color = Color(argb.toInt())
+
 private val AnchorDark = darkColorScheme(
     primary = Color(0xFFADC9EE),
     onPrimary = Color(0xFF14243B),
@@ -52,10 +55,10 @@ fun AnchorTheme(themeChoice: String = "dark", skin: CosmeticSkinEntity? = null, 
     val base = if (useDark) AnchorDark else AnchorLight
     val palette = skin?.let {
         base.copy(
-            primary = Color(it.primaryHex.toULong()),
-            secondary = Color(it.secondaryHex.toULong()),
-            tertiary = Color(it.tertiaryHex.toULong()),
-            primaryContainer = Color(it.primaryHex.toULong()).copy(alpha = if (useDark) .25f else .14f),
+            primary = argbColor(it.primaryHex),
+            secondary = argbColor(it.secondaryHex),
+            tertiary = argbColor(it.tertiaryHex),
+            primaryContainer = argbColor(it.primaryHex).copy(alpha = if (useDark) .25f else .14f),
         )
     } ?: base
     MaterialTheme(colorScheme = palette, content = content)

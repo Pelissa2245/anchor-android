@@ -68,6 +68,7 @@ import com.anchor.app.domain.GoalFrequency
 import com.anchor.app.domain.GoalStatus
 import com.anchor.app.domain.GoalType
 import com.anchor.app.ui.AnchorViewModel
+import com.anchor.app.ui.theme.argbColor
 import com.anchor.app.ui.GoalDraft
 import java.time.LocalDate
 
@@ -186,7 +187,7 @@ private fun GoalManagementCard(
     onStatus: (GoalStatus) -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    val color = pillar?.let { Color(it.colorHex.toULong()) } ?: MaterialTheme.colorScheme.primary
+    val color = pillar?.let { argbColor(it.colorHex) } ?: MaterialTheme.colorScheme.primary
     Card(shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(17.dp)) {
             Row(verticalAlignment = Alignment.Top) {
@@ -323,7 +324,7 @@ fun GoalEditorDialog(
                             Surface(
                                 modifier = Modifier.size(32.dp).clickable { colorHex = hex },
                                 shape = CircleShape,
-                                color = Color(hex.toULong()),
+                                color = argbColor(hex),
                                 border = if (colorHex == hex) BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface) else null,
                             ) {}
                         }

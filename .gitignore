@@ -1,5 +1,6 @@
 .gradle/
 .kotlin/
+.codex-attachments/
 **/build/
 local.properties
 *.jks

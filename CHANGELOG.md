@@ -1,5 +1,10 @@
 # Histórico
 
+## 0.1.1 — correção de inicialização
+
+- Corrigida a conversão das cores ARGB salvas para o formato sRGB esperado pelo Compose. A falha podia encerrar o app ao aplicar a skin selecionada.
+- Acrescentado teste de regressão para cores persistidas.
+
 ## 0.1.0 — alpha inicial
 
 - Base nativa Android com Compose/Material 3, Room, DataStore e WorkManager.

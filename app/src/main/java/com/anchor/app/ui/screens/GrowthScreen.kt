@@ -53,6 +53,7 @@ import com.anchor.app.data.settings.AnchorPreferences
 import com.anchor.app.domain.GoalEngine
 import com.anchor.app.domain.SleepGoalCalculator
 import com.anchor.app.ui.AnchorViewModel
+import com.anchor.app.ui.theme.argbColor
 import java.time.LocalDate
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -122,14 +123,14 @@ fun GrowthScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPad
                 pillars.forEach { pillar ->
                     val count = victories.count { it.pillarId == pillar.id }
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.foundation.layout.Box(Modifier.size(10.dp).background(Color(pillar.colorHex.toULong()), androidx.compose.foundation.shape.CircleShape))
+                        androidx.compose.foundation.layout.Box(Modifier.size(10.dp).background(argbColor(pillar.colorHex), androidx.compose.foundation.shape.CircleShape))
                         Text(pillar.name, modifier = Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium)
                         Text(count.toString(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     }
                     androidx.compose.material3.LinearProgressIndicator(
                         progress = { if (victories.isEmpty()) 0f else count.toFloat() / victories.size },
                         modifier = Modifier.fillMaxWidth().height(4.dp),
-                        color = Color(pillar.colorHex.toULong()),
+                        color = argbColor(pillar.colorHex),
                         trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     )
                 }
@@ -189,8 +190,8 @@ fun GrowthScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPad
             val pillar = pillars.firstOrNull { it.id == victory.pillarId }
             AnchorCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = (pillar?.let { Color(it.colorHex.toULong()) } ?: MaterialTheme.colorScheme.primary).copy(alpha = .15f)) {
-                        androidx.compose.material3.Icon(Icons.Outlined.AutoAwesome, null, modifier = Modifier.padding(9.dp), tint = pillar?.let { Color(it.colorHex.toULong()) } ?: MaterialTheme.colorScheme.primary)
+                    androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = (pillar?.let { argbColor(it.colorHex) } ?: MaterialTheme.colorScheme.primary).copy(alpha = .15f)) {
+                        androidx.compose.material3.Icon(Icons.Outlined.AutoAwesome, null, modifier = Modifier.padding(9.dp), tint = pillar?.let { argbColor(it.colorHex) } ?: MaterialTheme.colorScheme.primary)
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text(victory.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
@@ -328,7 +329,7 @@ private fun SkinsDialog(vm: AnchorViewModel, pt: Boolean, onDismiss: () -> Unit)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     listOf(skin.primaryHex, skin.secondaryHex, skin.tertiaryHex).forEach { hex ->
-                                        androidx.compose.material3.Surface(Modifier.size(20.dp), shape = androidx.compose.foundation.shape.CircleShape, color = Color(hex.toULong())) {}
+                                        androidx.compose.material3.Surface(Modifier.size(20.dp), shape = androidx.compose.foundation.shape.CircleShape, color = argbColor(hex)) {}
                                     }
                                 }
                                 Column(Modifier.weight(1f).padding(start = 10.dp)) {

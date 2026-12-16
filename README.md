@@ -2,7 +2,7 @@
 
 Aplicativo Android nativo, offline-first, para acompanhar hábitos, fé, bem-estar, treino e pequenas vitórias. O Anchor evita placares sociais e linguagem de culpa: progresso é pessoal e registros passados não são apagados por um dia difícil.
 
-> **Status: alpha 0.1.0.** Esta é a primeira versão instalável para avaliação. Ela não representa ainda todos os itens da visão completa. Leia [limitações conhecidas](docs/ARCHITECTURE.md#escopo-da-alpha-010) antes de compartilhar.
+> **Status: alpha 0.1.1.** Esta versão corrige um crash do tema que impedia a abertura do app. Ela ainda não representa todos os itens da visão completa. Leia [limitações conhecidas](docs/ARCHITECTURE.md#escopo-da-alpha-010) antes de compartilhar.
 
 ## O que esta alpha já traz
 

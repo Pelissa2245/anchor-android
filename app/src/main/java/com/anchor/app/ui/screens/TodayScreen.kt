@@ -49,6 +49,7 @@ import com.anchor.app.domain.GoalFrequency
 import com.anchor.app.domain.GoalType
 import com.anchor.app.domain.PsalmEngine
 import com.anchor.app.ui.AnchorViewModel
+import com.anchor.app.ui.theme.argbColor
 import java.time.LocalDate
 
 @Composable
@@ -212,8 +213,8 @@ fun TodayScreen(
 private fun HomeGoalCard(goal: GoalEntity, pillar: com.anchor.app.data.local.PillarEntity?, completed: Boolean, pt: Boolean, onLog: () -> Unit) {
     AnchorCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            androidx.compose.material3.Surface(shape = CircleShape, color = (pillar?.let { Color(it.colorHex.toULong()) } ?: MaterialTheme.colorScheme.primary).copy(alpha = .14f)) {
-                Icon(if (completed) Icons.Outlined.CheckCircle else Icons.Outlined.AutoAwesome, null, modifier = Modifier.padding(10.dp), tint = pillar?.let { Color(it.colorHex.toULong()) } ?: MaterialTheme.colorScheme.primary)
+            androidx.compose.material3.Surface(shape = CircleShape, color = (pillar?.let { argbColor(it.colorHex) } ?: MaterialTheme.colorScheme.primary).copy(alpha = .14f)) {
+                Icon(if (completed) Icons.Outlined.CheckCircle else Icons.Outlined.AutoAwesome, null, modifier = Modifier.padding(10.dp), tint = pillar?.let { argbColor(it.colorHex) } ?: MaterialTheme.colorScheme.primary)
             }
             Column(Modifier.weight(1f)) {
                 Text(goal.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
