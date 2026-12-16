@@ -3,13 +3,17 @@ package com.anchor.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.viewModels
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.luminance
+import androidx.core.view.WindowCompat
+import com.anchor.app.ui.theme.AnchorBackdrop
+import com.anchor.app.ui.theme.AnchorNavigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bolt
@@ -34,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -66,15 +72,21 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.TRANSPARENT
-        window.navigationBarColor = android.graphics.Color.TRANSPARENT
-        window.decorView.systemUiVisibility = 0
+        enableEdgeToEdge()
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         setContent {
             val vm: AnchorViewModel = viewModel(factory = factory)
             val preferences by vm.preferences.collectAsState()
             val skins by vm.skins.collectAsState()
             val currentSkin = skins.firstOrNull { it.id == preferences.equippedSkinId }
-            AnchorTheme(preferences.theme, currentSkin) {
+            AnchorTheme(preferences.theme, currentSkin, preferences.reduceTransparency) {
+                val light = MaterialTheme.colorScheme.background.luminance() > .5f
+                SideEffect {
+                    WindowCompat.getInsetsController(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = light
+                        isAppearanceLightNavigationBars = light
+                    }
+                }
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     AnchorRoot(vm, preferences)
                 }
@@ -98,58 +110,48 @@ private fun AnchorRoot(vm: AnchorViewModel, preferences: AnchorPreferences) {
     val pillars by vm.pillars.collectAsState()
     val pt = preferences.language == "pt-BR"
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = if (preferences.reduceTransparency) 1f else 0.92f)) {
-                val current = Destination.valueOf(selected)
-                listOf(
-                    Triple(Destination.TODAY, Icons.Outlined.Home, t(pt, "Today", "Hoje")),
-                    Triple(Destination.GOALS, Icons.Outlined.Flag, t(pt, "Goals", "Metas")),
-                    Triple(Destination.GROWTH, Icons.Outlined.Bolt, t(pt, "Growth", "Crescimento")),
-                    Triple(Destination.FAITH, Icons.Outlined.AutoAwesome, t(pt, "Faith", "Fé")),
-                    Triple(Destination.SETTINGS, Icons.Outlined.Settings, t(pt, "Settings", "Ajustes")),
-                ).forEach { (destination, icon, label) ->
-                    NavigationBarItem(
-                        selected = current == destination,
-                        onClick = { selected = destination.name },
-                        icon = { Icon(icon, contentDescription = label) },
-                        label = { Text(label, maxLines = 1) },
-                    )
-                }
-            }
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { showVictory = true }, containerColor = MaterialTheme.colorScheme.primary) {
-                Icon(Icons.Outlined.Bolt, contentDescription = t(pt, "Record a personal victory", "Registrar uma conquista pessoal"))
-            }
-        },
-    ) { padding ->
+    val destinations = Destination.entries
+    val labels = listOf(
+        t(pt, "Today", "Hoje"), t(pt, "Goals", "Metas"), t(pt, "Growth", "Crescer"),
+        t(pt, "Faith", "Fé"), t(pt, "Settings", "Ajustes"),
+    )
+    AnchorBackdrop {
         Box(Modifier.fillMaxSize()) {
-            AnimatedContent(
-                targetState = Destination.valueOf(selected),
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-                label = "anchor-navigation",
-            ) { page ->
-                when (page) {
-                    Destination.TODAY -> TodayScreen(
-                        vm = vm, preferences = preferences, contentPadding = padding,
-                        onOpenFaith = { selected = Destination.FAITH.name },
-                        onLogGoal = { loggingGoal = it },
-                        onRefocus = { showRefocus = true },
-                        onSleepLog = { showSleepLog = true },
-                    )
-                    Destination.GOALS -> GoalsScreen(
-                        vm = vm, contentPadding = padding,
-                        onCreate = { editingGoal = null; showGoalEditor = true },
-                        onEdit = { editingGoal = it },
-                        onLog = { loggingGoal = it },
-                    )
-                    Destination.GROWTH -> GrowthScreen(vm, preferences, padding, onJournal = { showJournal = true })
-                    Destination.FAITH -> FaithScreen(vm, preferences, padding)
-                    Destination.SETTINGS -> SettingsScreen(vm, preferences, padding)
+            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                AnimatedContent(
+                    targetState = Destination.valueOf(selected),
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    label = "anchor-navigation",
+                ) { page ->
+                    val padding = PaddingValues(0.dp)
+                    when (page) {
+                        Destination.TODAY -> TodayScreen(
+                            vm = vm, preferences = preferences, contentPadding = padding,
+                            onOpenFaith = { selected = Destination.FAITH.name },
+                            onLogGoal = { loggingGoal = it },
+                            onRefocus = { showRefocus = true },
+                            onSleepLog = { showSleepLog = true },
+                        )
+                        Destination.GOALS -> GoalsScreen(
+                            vm = vm, contentPadding = padding,
+                            onCreate = { editingGoal = null; showGoalEditor = true },
+                            onEdit = { editingGoal = it },
+                            onLog = { loggingGoal = it },
+                        )
+                        Destination.GROWTH -> GrowthScreen(vm, preferences, padding, onJournal = { showJournal = true })
+                        Destination.FAITH -> FaithScreen(vm, preferences, padding)
+                        Destination.SETTINGS -> SettingsScreen(vm, preferences, padding)
+                    }
                 }
             }
+            AnchorNavigation(
+                selected = destinations.indexOf(Destination.valueOf(selected)),
+                labels = labels,
+                onSelect = { selected = destinations[it].name },
+                onVictory = { showVictory = true },
+                victoryLabel = t(pt, "Record a personal victory", "Registrar uma conquista pessoal"),
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+            )
         }
     }
 

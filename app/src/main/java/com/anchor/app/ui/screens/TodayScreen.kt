@@ -1,5 +1,7 @@
 package com.anchor.app.ui.screens
 
+import com.anchor.app.ui.theme.anchorGlass
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 
@@ -16,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.LocalDrink
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ChevronRight
@@ -68,6 +71,7 @@ fun TodayScreen(
     val pillars by vm.pillars.collectAsState()
     val victories by vm.victories.collectAsState()
     val sleepRecords by vm.sleepRecords.collectAsState()
+    val waterTotals by vm.waterTotals.collectAsState()
     val readings by vm.psalms.collectAsState()
     val today = LocalDate.now()
     val reflection = ReflectionLibrary.forDate(today)
@@ -83,7 +87,7 @@ fun TodayScreen(
         modifier = Modifier
             .fillMaxWidth()
             .padding(contentPadding),
-        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 28.dp),
+        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 124.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp),
     ) {
         item {
@@ -143,6 +147,26 @@ fun TodayScreen(
             }
         }
         item {
+            val waterMl = waterTotals.firstOrNull { it.localDate == today.toString() }?.milliliters ?: 0
+            AnchorCard {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text(t(pt, "Water", "Água"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(t(pt, "$waterMl ml · personal target ${preferences.waterTargetMl} ml", "$waterMl ml · meta pessoal de ${preferences.waterTargetMl} ml"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(Icons.Outlined.LocalDrink, null, tint = MaterialTheme.colorScheme.tertiary)
+                }
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { (waterMl.toFloat() / preferences.waterTargetMl.coerceAtLeast(1)).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    color = MaterialTheme.colorScheme.tertiary,
+                )
+                OutlinedButton(onClick = { vm.addWater(preferences.waterGlassMl) }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                    Text(t(pt, "Log a glass · ${preferences.waterGlassMl} ml", "Bebi um copo · ${preferences.waterGlassMl} ml"))
+                }
+            }
+        }
+        item {
             val latestSleep = sleepRecords.firstOrNull { it.wakeDate == today.toString() }
             AnchorCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -188,11 +212,11 @@ fun TodayScreen(
             }
         }
         item {
-            ElevatedCard(
-                onClick = onRefocus,
-                modifier = Modifier.fillMaxWidth(),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(25.dp),
-                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            Box(
+                Modifier.fillMaxWidth().anchorGlass(
+                    androidx.compose.foundation.shape.RoundedCornerShape(25.dp),
+                    MaterialTheme.colorScheme.primaryContainer,
+                ).clickable(onClick = onRefocus),
             ) {
                 Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {

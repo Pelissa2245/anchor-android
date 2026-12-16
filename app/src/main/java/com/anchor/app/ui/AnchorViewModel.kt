@@ -62,12 +62,17 @@ class AnchorViewModel(
     val workoutSessions = repository.workoutSessions.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val activeWorkout = repository.activeWorkout.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val workoutSets = repository.workoutSets.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val waterTotals = repository.waterTotals.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val sleepRecords = repository.sleepRecords.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val tokenBalance = repository.tokenBalance.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
     val tokenLedger = repository.tokenLedger.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val skins = repository.cosmeticSkins.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val ownedSkins = repository.ownedSkins.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val preferences = preferenceStore.preferences.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), com.anchor.app.data.settings.AnchorPreferences())
+
+    fun addWater(milliliters: Int) = viewModelScope.launch {
+        repository.addWater("manual:${UUID.randomUUID()}", LocalDate.now(), milliliters)
+    }
 
     fun saveGoal(draft: GoalDraft) = viewModelScope.launch {
         val now = System.currentTimeMillis()

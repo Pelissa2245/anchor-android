@@ -1,5 +1,7 @@
 package com.anchor.app.ui.screens
 
+import com.anchor.app.ui.theme.anchorGlass
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 
@@ -81,7 +83,7 @@ fun WorkoutScreen(vm: AnchorViewModel, contentPadding: PaddingValues) {
 
     LazyColumn(
         Modifier.fillMaxSize().padding(contentPadding),
-        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 28.dp),
+        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 124.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp),
     ) {
         item {
@@ -197,7 +199,7 @@ private fun WorkoutPlanCard(
     onRemoveExercise: (String) -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Box(Modifier.fillMaxWidth().anchorGlass(RoundedCornerShape(26.dp))) {
         Column(Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

@@ -13,6 +13,12 @@
 
 Dados de metas, vitórias, treinos, sono, diário e Salmos ficam no banco privado local. O conteúdo espiritual embutido é original; a Bíblia Ave Maria é apenas uma preferência/link, sem texto protegido dentro do APK.
 
+## Atualização 0.2.0
+
+A interface usa gradientes, bordas e iluminação desenhados em Compose para representar o vidro. A barra flutua sobre a área rolável. O efeito usa camadas translúcidas e não aplica desfoque em tempo real ao conteúdo que passa atrás. A opção de reduzir transparência usa superfícies opacas.
+
+O registro de água usa eventos locais com identificadores únicos. Uma ação de notificação registra o volume configurado, e o Room ignora identificadores repetidos. A migração 4 → 5 acrescenta a tabela de água. O agendador respeita o limite diário compartilhado e os horários de silêncio. Consulte [lembretes de água](water-reminders.md).
+
 ## Escopo da alpha 0.1.0
 
 Implementado no código: criação/edição/pausa/arquivamento de metas, registro binário e numérico, vitórias deduplicadas por origem, tela de treino e cargas por série, avanço manual dos Salmos, biblioteca de reflexões originais, registro de sono, catálogo local de cosméticos, controles de lembretes e atualizador de releases.

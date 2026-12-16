@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import com.anchor.app.notifications.ReminderScheduler
+import com.anchor.app.notifications.WaterReminderScheduler
 import java.time.LocalDate
 
 private val Context.anchorDataStore by preferencesDataStore(name = "anchor_settings")
@@ -42,6 +43,10 @@ data class AnchorPreferences(
     val familyStyleEnabled: Boolean = false,
     val familyStyle: String = "MATERNAL",
     val equippedSkinId: String = "anchor_blue",
+    val waterRemindersEnabled: Boolean = false,
+    val waterGlassMl: Int = 250,
+    val waterTargetMl: Int = 2000,
+    val waterIntervalMinutes: Int = 90,
 )
 
 class AnchorPreferencesStore(private val context: Context) {
@@ -73,6 +78,10 @@ class AnchorPreferencesStore(private val context: Context) {
         val familyEnabled = booleanPreferencesKey("family_style_enabled")
         val familyStyle = stringPreferencesKey("family_style")
         val equippedSkin = stringPreferencesKey("equipped_skin_id")
+        val waterEnabled = booleanPreferencesKey("water_reminders_enabled")
+        val waterGlass = intPreferencesKey("water_glass_ml")
+        val waterTarget = intPreferencesKey("water_target_ml")
+        val waterInterval = intPreferencesKey("water_interval_minutes")
     }
 
     val preferences: Flow<AnchorPreferences> = context.anchorDataStore.data.map { p ->
@@ -104,7 +113,21 @@ class AnchorPreferencesStore(private val context: Context) {
             familyStyleEnabled = p[Keys.familyEnabled] ?: false,
             familyStyle = p[Keys.familyStyle] ?: "MATERNAL",
             equippedSkinId = p[Keys.equippedSkin] ?: "anchor_blue",
+            waterRemindersEnabled = p[Keys.waterEnabled] ?: false,
+            waterGlassMl = p[Keys.waterGlass] ?: 250,
+            waterTargetMl = p[Keys.waterTarget] ?: 2000,
+            waterIntervalMinutes = p[Keys.waterInterval] ?: 90,
         )
+    }
+
+    suspend fun setWaterSettings(enabled: Boolean, glassMl: Int, targetMl: Int, intervalMinutes: Int) {
+        context.anchorDataStore.edit { prefs ->
+            prefs[Keys.waterEnabled] = enabled
+            prefs[Keys.waterGlass] = glassMl.coerceIn(100, 500)
+            prefs[Keys.waterTarget] = targetMl.coerceIn(250, 5000)
+            prefs[Keys.waterInterval] = intervalMinutes.coerceIn(30, 240)
+        }
+        WaterReminderScheduler.reconcile(context, preferences.first(), replaceExisting = true)
     }
 
     suspend fun setTheme(value: String) = writeAndReconcile { it[Keys.theme] = value; false }
@@ -155,12 +178,21 @@ class AnchorPreferencesStore(private val context: Context) {
 
     suspend fun updateDeliveryTime(nextAt: Long?) = context.anchorDataStore.edit { prefs -> if (nextAt == null) prefs.remove(Keys.nextDelivery) else prefs[Keys.nextDelivery] = nextAt }
 
+    suspend fun tryReserveNotification(): Boolean {
+        var reserved = false
+        context.anchorDataStore.edit { prefs ->
+            val today = LocalDate.now().toString()
+            val count = if (prefs[Keys.dailyDate] == today) prefs[Keys.dailyCount] ?: 0 else 0
+            if (count < (prefs[Keys.dailyLimit] ?: 8)) {
+                prefs[Keys.dailyDate] = today
+                prefs[Keys.dailyCount] = count + 1
+                reserved = true
+            }
+        }
+        return reserved
+    }
+
     suspend fun recordNotificationDelivery(now: Long) = context.anchorDataStore.edit { prefs ->
-        val today = LocalDate.now().toString()
-        val previousDate = prefs[Keys.dailyDate]
-        val count = if (previousDate == today) prefs[Keys.dailyCount] ?: 0 else 0
-        prefs[Keys.dailyDate] = today
-        prefs[Keys.dailyCount] = count + 1
         prefs[Keys.lastDelivery] = now
     }
 
@@ -174,6 +206,10 @@ class AnchorPreferencesStore(private val context: Context) {
     private suspend fun writeAndReconcile(block: suspend (androidx.datastore.preferences.core.MutablePreferences) -> Boolean) {
         var reconcile = false
         context.anchorDataStore.edit { prefs -> reconcile = block(prefs) }
-        if (reconcile) ReminderScheduler.reconcile(context, preferences.first(), replaceExisting = true)
+        if (reconcile) {
+            val updated = preferences.first()
+            ReminderScheduler.reconcile(context, updated, replaceExisting = true)
+            WaterReminderScheduler.reconcile(context, updated, replaceExisting = true)
+        }
     }
 }

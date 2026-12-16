@@ -1,5 +1,12 @@
 # Histórico
 
+## 0.2.0 — interface e hidratação
+
+- Navegação flutuante com cinco abas, seleção preenchida e ação rápida de conquista.
+- Cartões translúcidos e iluminação suave nos temas claro e escuro, com opção de reduzir transparência.
+- Lembretes de água configuráveis com ação para registrar um copo e acompanhamento diário.
+- Migração do banco local da versão 4 para 5.
+
 ## 0.1.1 — correção de inicialização
 
 - Corrigida a conversão das cores ARGB salvas para o formato sRGB esperado pelo Compose. A falha podia encerrar o app ao aplicar a skin selecionada.

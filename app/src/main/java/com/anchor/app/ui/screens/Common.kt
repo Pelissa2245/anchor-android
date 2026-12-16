@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anchor.app.data.local.PillarEntity
 import com.anchor.app.ui.theme.argbColor
+import com.anchor.app.ui.theme.anchorGlass
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -48,14 +49,12 @@ fun AnchorCard(
     tint: Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = tint ?: MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-    ) {
-        Column(Modifier.padding(20.dp), content = content)
-    }
+    Column(
+        modifier = modifier.fillMaxWidth()
+            .anchorGlass(RoundedCornerShape(26.dp), tint ?: MaterialTheme.colorScheme.surface)
+            .padding(20.dp),
+        content = content,
+    )
 }
 
 @Composable

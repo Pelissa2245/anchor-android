@@ -1,5 +1,7 @@
 package com.anchor.app.ui.screens
 
+import com.anchor.app.ui.theme.anchorGlass
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 
@@ -107,7 +109,7 @@ private fun GoalListContent(
     val visible = goals.filter { it.status == filter.name }
     androidx.compose.foundation.lazy.LazyColumn(
         Modifier.fillMaxSize().padding(contentPadding),
-        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 26.dp),
+        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 124.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp),
     ) {
         item {
@@ -156,14 +158,12 @@ private fun GoalListContent(
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(goalTemplates.size) { index ->
                     val template = goalTemplates[index]
-                    ElevatedCard(
-                        onClick = {
-                            vm.saveGoal(template.toDraft(pt))
-                            filter = GoalStatus.ACTIVE
-                        },
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                        modifier = Modifier.width(210.dp),
+                    Box(
+                        Modifier.width(210.dp).anchorGlass(RoundedCornerShape(22.dp), MaterialTheme.colorScheme.surfaceVariant)
+                            .clickable {
+                                vm.saveGoal(template.toDraft(pt))
+                                filter = GoalStatus.ACTIVE
+                            },
                     ) {
                         Column(Modifier.padding(16.dp)) {
                             Text(if (pt) template.namePt else template.nameEn, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -188,7 +188,7 @@ private fun GoalManagementCard(
 ) {
     var menu by remember { mutableStateOf(false) }
     val color = pillar?.let { argbColor(it.colorHex) } ?: MaterialTheme.colorScheme.primary
-    Card(shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Box(Modifier.fillMaxWidth().anchorGlass(RoundedCornerShape(25.dp))) {
         Column(Modifier.padding(17.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 Surface(shape = CircleShape, color = color.copy(alpha = .15f)) {

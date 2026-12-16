@@ -2,7 +2,7 @@
 
 Aplicativo Android nativo, offline-first, para acompanhar hábitos, fé, bem-estar, treino e pequenas vitórias. O Anchor evita placares sociais e linguagem de culpa: progresso é pessoal e registros passados não são apagados por um dia difícil.
 
-> **Status: alpha 0.1.1.** Esta versão corrige um crash do tema que impedia a abertura do app. Ela ainda não representa todos os itens da visão completa. Leia [limitações conhecidas](docs/ARCHITECTURE.md#escopo-da-alpha-010) antes de compartilhar.
+> **Status: alpha 0.2.0.** Esta versão adiciona a navegação flutuante, cartões com aparência de vidro e lembretes de água acionáveis. Ela ainda não representa todos os itens da visão completa. Leia [limitações conhecidas](docs/ARCHITECTURE.md#escopo-da-alpha-010) antes de compartilhar.
 
 ## O que esta alpha já traz
 
@@ -11,6 +11,8 @@ Aplicativo Android nativo, offline-first, para acompanhar hábitos, fé, bem-est
 - Treinos com planos, exercícios, séries, repetições, carga em kg, RPE opcional e histórico.
 - Registro de sono com horário e duração definidos pela própria pessoa; tokens cosméticos opcionais por progresso real.
 - Temas cosméticos internos, mensagens de incentivo fictícias em tom familiar, Refocus e compartilhamento manual de uma mensagem de apoio.
+- Registro de água em mililitros e lembrete com ação para registrar um copo diretamente na notificação. Veja [como configurar](docs/water-reminders.md).
+- Navegação flutuante e superfícies translúcidas nos temas claro e escuro, com opção de reduzir transparência.
 - Lembretes locais com perfil, horário silencioso, privacidade de tela bloqueada, localização opcional e ajuste de notificações no Android.
 - Verificação manual de novas versões publicadas neste repositório; o Android sempre pede confirmação antes de instalar.
 

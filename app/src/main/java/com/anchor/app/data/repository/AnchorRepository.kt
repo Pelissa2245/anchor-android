@@ -2,6 +2,7 @@ package com.anchor.app.data.repository
 
 import androidx.room.withTransaction
 import com.anchor.app.data.local.AnchorDatabase
+import com.anchor.app.data.local.WaterEntryEntity
 import com.anchor.app.data.local.GoalEntity
 import com.anchor.app.data.local.GoalLogEntity
 import com.anchor.app.data.local.ExerciseEntity
@@ -26,6 +27,13 @@ import java.time.LocalDate
 import java.util.UUID
 
 class AnchorRepository(private val db: AnchorDatabase) {
+    val waterTotals = db.waterDao().observeTotals()
+    suspend fun waterTotal(date: LocalDate): Int = db.waterDao().total(date.toString())
+    suspend fun addWater(id: String, date: LocalDate, milliliters: Int): Boolean {
+        if (id.isBlank() || milliliters !in 50..1000) return false
+        return db.waterDao().insert(WaterEntryEntity(id, date.toString(), milliliters)) != -1L
+    }
+
     val pillars: Flow<List<PillarEntity>> = db.pillarDao().observeAll()
     val activeGoals: Flow<List<GoalEntity>> = db.goalDao().observeActive()
     val allGoals: Flow<List<GoalEntity>> = db.goalDao().observeAll()

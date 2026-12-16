@@ -1,5 +1,7 @@
 package com.anchor.app.ui.screens
 
+import com.anchor.app.ui.theme.anchorGlass
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 
@@ -96,7 +98,7 @@ fun FaithScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPadd
 
     LazyColumn(
         Modifier.fillMaxSize().padding(contentPadding),
-        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 28.dp),
+        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 124.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp),
     ) {
         item { PageHeader(t(pt, "Faith", "Fé"), t(pt, "A quiet place for prayer, Scripture, and gratitude.", "Um espaço sereno para oração, Escritura e gratidão.")) }
@@ -119,11 +121,9 @@ fun FaithScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPadd
                 androidx.compose.material3.LinearProgressIndicator(progress = { progress.percent / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 14.dp), color = MaterialTheme.colorScheme.secondary)
                 Text(if (progress.estimatedCompletion == null) t(pt, "Journey complete", "Jornada concluída") else t(pt, "Estimated finish: ${progress.estimatedCompletion}", "Conclusão estimada: ${progress.estimatedCompletion}"), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 10.dp))
                 if (progress.nextUnreadPsalm != null) {
-                    Card(
-                        onClick = { selectedPsalm = progress.nextUnreadPsalm },
-                        modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    Box(
+                        Modifier.fillMaxWidth().padding(top = 14.dp).anchorGlass(RoundedCornerShape(22.dp))
+                            .clickable { selectedPsalm = progress.nextUnreadPsalm },
                     ) {
                         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {

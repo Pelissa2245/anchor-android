@@ -1,5 +1,7 @@
 package com.anchor.app.ui.screens
 
+import com.anchor.app.ui.theme.anchorGlass
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 
@@ -82,7 +84,7 @@ fun GrowthScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentPad
 
     LazyColumn(
         Modifier.fillMaxSize().padding(contentPadding),
-        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 26.dp),
+        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 124.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp),
     ) {
         item { PageHeader(t(pt, "Growth", "Crescimento"), t(pt, "A record of the effort you chose.", "Um registro do esforço que você escolheu.")) }
@@ -324,7 +326,7 @@ private fun SkinsDialog(vm: AnchorViewModel, pt: Boolean, onDismiss: () -> Unit)
                 skins.forEach { skin ->
                     val isOwned = owned.any { it.skinId == skin.id }
                     val isEquipped = prefs.equippedSkinId == skin.id
-                    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant), modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                    Box(Modifier.fillMaxWidth().padding(vertical = 5.dp).anchorGlass(RoundedCornerShape(22.dp), MaterialTheme.colorScheme.surfaceVariant)) {
                         Column(Modifier.padding(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

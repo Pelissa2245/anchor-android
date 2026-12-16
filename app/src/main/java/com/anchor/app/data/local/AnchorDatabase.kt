@@ -9,8 +9,9 @@ import androidx.room.RoomDatabase
         JournalEntryEntity::class, PsalmReadingEntity::class, PrayerIntentionEntity::class,
         ExerciseEntity::class, WorkoutPlanEntity::class, PlanExerciseEntity::class, WorkoutSessionEntity::class, WorkoutSetEntity::class,
         SleepRecordEntity::class, TokenLedgerEntity::class, CosmeticSkinEntity::class, OwnedSkinEntity::class,
+        WaterEntryEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class AnchorDatabase : RoomDatabase() {
@@ -23,4 +24,5 @@ abstract class AnchorDatabase : RoomDatabase() {
     abstract fun prayerIntentionDao(): PrayerIntentionDao
     abstract fun workoutDao(): WorkoutDao
     abstract fun progressionDao(): ProgressionDao
+    abstract fun waterDao(): WaterDao
 }

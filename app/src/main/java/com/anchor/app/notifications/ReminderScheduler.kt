@@ -125,7 +125,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             return Result.success()
         }
 
-        val channelId = createChannel(prefs)
+        val channelId = createReminderChannel(applicationContext, prefs)
         val reflection = ReflectionLibrary.forDate(today)
         val pt = prefs.language == "pt-BR"
         val category = prefs.enabledCategories.random()
@@ -164,8 +164,14 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             .setAutoCancel(true)
         if (prefs.privacyMode == "FULL") builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         if (prefs.reminderProfile == "WORK_STUDY") builder.setSilent(true)
-        NotificationManagerCompat.from(applicationContext).notify(741, builder.build())
-        preferences.recordNotificationDelivery(System.currentTimeMillis())
+        if (preferences.tryReserveNotification()) {
+            try {
+                NotificationManagerCompat.from(applicationContext).notify(741, builder.build())
+                preferences.recordNotificationDelivery(System.currentTimeMillis())
+            } catch (_: SecurityException) {
+                // Permission may be revoked between the check and delivery.
+            }
+        }
         ReminderScheduler.scheduleAfterDelivery(applicationContext, preferences.preferences.first())
         return Result.success()
     }
@@ -175,35 +181,37 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         return Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     }
 
-    private fun createChannel(preferences: AnchorPreferences): String {
-        val silent = preferences.reminderProfile == "WORK_STUDY"
-        val id = "anchor_${preferences.notificationSound}_${if (silent) "silent" else "gentle"}"
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val manager = applicationContext.getSystemService(NotificationManager::class.java)
-            if (manager.getNotificationChannel(id) == null) {
-                val importance = if (silent) NotificationManager.IMPORTANCE_LOW else NotificationManager.IMPORTANCE_DEFAULT
-                val channel = NotificationChannel(id, if (silent) "Anchor · quiet reminders" else "Anchor · gentle reminders", importance).apply {
-                    description = "Private reminders you control in Anchor and Android settings."
-                    if (silent) {
-                        setSound(null, null)
-                        enableVibration(true)
-                    } else {
-                        val soundId = when (preferences.notificationSound) {
-                            "bell" -> R.raw.notification_bell
-                            "ambient" -> R.raw.notification_ambient
-                            else -> R.raw.notification_glass
-                        }
-                        val uri = Uri.parse("android.resource://${applicationContext.packageName}/$soundId")
-                        setSound(uri, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build())
-                        enableVibration(false)
+
+}
+
+internal fun createReminderChannel(context: Context, preferences: AnchorPreferences): String {
+    val silent = preferences.reminderProfile == "WORK_STUDY"
+    val id = "anchor_${preferences.notificationSound}_${if (silent) "silent" else "gentle"}"
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (manager.getNotificationChannel(id) == null) {
+            val importance = if (silent) NotificationManager.IMPORTANCE_LOW else NotificationManager.IMPORTANCE_DEFAULT
+            val channel = NotificationChannel(id, if (silent) "Anchor · quiet reminders" else "Anchor · gentle reminders", importance).apply {
+                description = "Private reminders you control in Anchor and Android settings."
+                if (silent) {
+                    setSound(null, null)
+                    enableVibration(true)
+                } else {
+                    val soundId = when (preferences.notificationSound) {
+                        "bell" -> R.raw.notification_bell
+                        "ambient" -> R.raw.notification_ambient
+                        else -> R.raw.notification_glass
                     }
-                    lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
+                    val uri = Uri.parse("android.resource://${context.packageName}/$soundId")
+                    setSound(uri, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build())
+                    enableVibration(false)
                 }
-                manager.createNotificationChannel(channel)
+                lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
             }
+            manager.createNotificationChannel(channel)
         }
-        return id
     }
+    return id
 }
 
 class ReminderRescheduleReceiver : BroadcastReceiver() {
@@ -211,7 +219,9 @@ class ReminderRescheduleReceiver : BroadcastReceiver() {
         val result = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                ReminderScheduler.reconcile(context, replaceExisting = false)
+                val prefs = (context.applicationContext as AnchorApplication).preferences.preferences.first()
+                ReminderScheduler.reconcile(context, prefs, replaceExisting = false)
+                WaterReminderScheduler.reconcile(context, prefs, replaceExisting = false)
                 if (intent.action == Intent.ACTION_BOOT_COMPLETED) com.anchor.app.location.GeofenceManager.restoreSavedHome(context)
             } finally {
                 result.finish()

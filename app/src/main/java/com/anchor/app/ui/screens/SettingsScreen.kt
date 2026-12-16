@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.LocalDrink
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -157,7 +158,7 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
 
     LazyColumn(
         Modifier.fillMaxSize().padding(contentPadding),
-        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 28.dp),
+        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 124.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp),
     ) {
         item { PageHeader(t(pt, "Settings", "Ajustes"), t(pt, "Make Anchor work the way you do.", "Configure o Anchor para funcionar do seu jeito.")) }
@@ -302,6 +303,36 @@ fun SettingsScreen(vm: AnchorViewModel, preferences: AnchorPreferences, contentP
                 }
                 if (locationMessage.isNotBlank()) Text(locationMessage, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(top = 6.dp))
                 Text(t(pt, "Needs precise location and background access. Home transitions can take a few minutes; manual profiles remain available.", "Precisa de localização precisa e acesso em segundo plano. As transições podem levar alguns minutos; perfis manuais continuam disponíveis."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+            }
+        }
+        item {
+            var glass by remember(preferences.waterGlassMl) { mutableStateOf(preferences.waterGlassMl.toFloat()) }
+            var target by remember(preferences.waterTargetMl) { mutableStateOf(preferences.waterTargetMl.toFloat()) }
+            var interval by remember(preferences.waterIntervalMinutes) { mutableStateOf(preferences.waterIntervalMinutes.toFloat()) }
+            fun saveWater(enabled: Boolean = preferences.waterRemindersEnabled) {
+                scope.launch {
+                    app.preferences.setWaterSettings(enabled, glass.toInt(), target.toInt(), interval.toInt())
+                }
+            }
+            AnchorCard {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.LocalDrink, null, tint = MaterialTheme.colorScheme.tertiary)
+                    Text(t(pt, "Water reminders", "Lembretes de água"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 10.dp).weight(1f))
+                    Switch(checked = preferences.waterRemindersEnabled, onCheckedChange = { saveWater(it) })
+                }
+                Text(
+                    if (preferences.remindersEnabled) t(pt, "Log a glass directly from the notification. Reminders pause once your personal target is reached.", "Registre um copo diretamente na notificação. Os lembretes pausam ao alcançar sua meta pessoal.")
+                    else t(pt, "Turn on the main reminder switch above to receive water notifications.", "Ative o controle geral de lembretes acima para receber notificações de água."),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+                Text(t(pt, "Glass size: ${glass.toInt()} ml", "Tamanho do copo: ${glass.toInt()} ml"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
+                Slider(glass, { glass = it }, valueRange = 100f..500f, steps = 7, onValueChangeFinished = { saveWater() })
+                Text(t(pt, "Personal daily target: ${target.toInt()} ml", "Meta diária pessoal: ${target.toInt()} ml"), style = MaterialTheme.typography.labelLarge)
+                Slider(target, { target = it }, valueRange = 250f..5000f, steps = 18, onValueChangeFinished = { saveWater() })
+                Text(t(pt, "Reminder interval: ${interval.toInt()} min", "Intervalo dos lembretes: ${interval.toInt()} min"), style = MaterialTheme.typography.labelLarge)
+                Slider(interval, { interval = it }, valueRange = 30f..240f, steps = 6, onValueChangeFinished = { saveWater() })
+                Text(t(pt, "Quiet hours and the daily notification limit apply. Android may deliver reminders later.", "O horário de silêncio e o limite diário de notificações são respeitados. O Android pode entregar os lembretes mais tarde."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item {

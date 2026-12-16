@@ -8,6 +8,7 @@ import com.anchor.app.data.local.AnchorDatabase
 import com.anchor.app.data.repository.AnchorRepository
 import com.anchor.app.data.settings.AnchorPreferencesStore
 import com.anchor.app.notifications.ReminderScheduler
+import com.anchor.app.notifications.WaterReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -58,6 +59,12 @@ class AnchorApplication : Application() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_owned_skins_equipped` ON `owned_skins` (`equipped`)")
             }
         }
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `water_entries` (`id` TEXT NOT NULL, `localDate` TEXT NOT NULL, `milliliters` INTEGER NOT NULL, `recordedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_water_entries_localDate` ON `water_entries` (`localDate`)")
+            }
+        }
         val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `victories` ADD COLUMN `sourceKey` TEXT")
@@ -72,12 +79,15 @@ class AnchorApplication : Application() {
             .addMigrations(MIGRATION_1_2)
             .addMigrations(MIGRATION_2_3)
             .addMigrations(MIGRATION_3_4)
+            .addMigrations(MIGRATION_4_5)
             .build()
         repository = AnchorRepository(database)
         preferences = AnchorPreferencesStore(this)
         appScope.launch {
             repository.seedDefaults()
-            ReminderScheduler.reconcile(this@AnchorApplication, preferences.preferences.first(), replaceExisting = false)
+            val prefs = preferences.preferences.first()
+            ReminderScheduler.reconcile(this@AnchorApplication, prefs, replaceExisting = false)
+            WaterReminderScheduler.reconcile(this@AnchorApplication, prefs, replaceExisting = false)
         }
     }
 }

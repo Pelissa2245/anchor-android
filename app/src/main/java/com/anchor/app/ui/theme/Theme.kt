@@ -5,7 +5,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import com.anchor.app.data.local.CosmeticSkinEntity
 
 /** Converts stored 0xAARRGGBB values to Compose's packed sRGB Color representation. */
@@ -46,7 +48,7 @@ private val AnchorLight = lightColorScheme(
 )
 
 @Composable
-fun AnchorTheme(themeChoice: String = "dark", skin: CosmeticSkinEntity? = null, content: @Composable () -> Unit) {
+fun AnchorTheme(themeChoice: String = "dark", skin: CosmeticSkinEntity? = null, reduceTransparency: Boolean = false, content: @Composable () -> Unit) {
     val useDark = when (themeChoice) {
         "light" -> false
         "system" -> isSystemInDarkTheme()
@@ -55,11 +57,13 @@ fun AnchorTheme(themeChoice: String = "dark", skin: CosmeticSkinEntity? = null, 
     val base = if (useDark) AnchorDark else AnchorLight
     val palette = skin?.let {
         base.copy(
-            primary = argbColor(it.primaryHex),
-            secondary = argbColor(it.secondaryHex),
-            tertiary = argbColor(it.tertiaryHex),
+            primary = if (useDark) argbColor(it.primaryHex) else lerp(argbColor(it.primaryHex), Color(0xFF18324F), .62f),
+            secondary = if (useDark) argbColor(it.secondaryHex) else lerp(argbColor(it.secondaryHex), Color(0xFF3B301B), .62f),
+            tertiary = if (useDark) argbColor(it.tertiaryHex) else lerp(argbColor(it.tertiaryHex), Color(0xFF264C42), .62f),
             primaryContainer = argbColor(it.primaryHex).copy(alpha = if (useDark) .25f else .14f),
         )
     } ?: base
-    MaterialTheme(colorScheme = palette, content = content)
+    CompositionLocalProvider(LocalAnchorReduceTransparency provides reduceTransparency) {
+        MaterialTheme(colorScheme = palette, content = content)
+    }
 }
